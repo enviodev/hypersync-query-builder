@@ -35,6 +35,13 @@
     "additional_features": null
   },
   {
+    "name": "arc-full",
+    "tier": "GOLD",
+    "chain_id": 5042,
+    "ecosystem": "evm",
+    "additional_features": null
+  },
+  {
     "name": "arc-testnet",
     "tier": "STONE",
     "chain_id": 5042002,
@@ -43,7 +50,7 @@
   },
   {
     "name": "aurora",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 1313161554,
     "ecosystem": "evm",
     "additional_features": null
@@ -71,7 +78,7 @@
   },
   {
     "name": "base-traces",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 8453,
     "ecosystem": "evm",
     "additional_features": [
@@ -87,15 +94,8 @@
   },
   {
     "name": "blast",
-    "tier": "BRONZE",
+    "tier": "STONE",
     "chain_id": 81457,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
-    "name": "blast-sepolia",
-    "tier": "TESTNET",
-    "chain_id": 168587773,
     "ecosystem": "evm",
     "additional_features": null
   },
@@ -122,7 +122,7 @@
   },
   {
     "name": "celo",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 42220,
     "ecosystem": "evm",
     "additional_features": null
@@ -163,6 +163,13 @@
     "additional_features": null
   },
   {
+    "name": "elysium",
+    "tier": "SILVER",
+    "chain_id": 99901,
+    "ecosystem": "evm",
+    "additional_features": null
+  },
+  {
     "name": "eth",
     "tier": "GOLD",
     "chain_id": 1,
@@ -177,6 +184,13 @@
     "additional_features": [
       "TRACES"
     ]
+  },
+  {
+    "name": "etherlink",
+    "tier": "BRONZE",
+    "chain_id": 42793,
+    "ecosystem": "evm",
+    "additional_features": null
   },
   {
     "name": "fantom",
@@ -228,16 +242,18 @@
     "additional_features": null
   },
   {
+    "name": "gnosis-traces",
+    "tier": "BRONZE",
+    "chain_id": 100,
+    "ecosystem": "evm",
+    "additional_features": [
+      "TRACES"
+    ]
+  },
+  {
     "name": "harmony-shard-0",
     "tier": "STONE",
     "chain_id": 1666600000,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
-    "name": "holesky",
-    "tier": "TESTNET",
-    "chain_id": 17000,
     "ecosystem": "evm",
     "additional_features": null
   },
@@ -250,22 +266,29 @@
   },
   {
     "name": "hyperliquid",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 999,
     "ecosystem": "evm",
     "additional_features": null
   },
   {
+    "name": "injective",
+    "tier": "BRONZE",
+    "chain_id": 1776,
+    "ecosystem": "evm",
+    "additional_features": null
+  },
+  {
     "name": "ink",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 57073,
     "ecosystem": "evm",
     "additional_features": null
   },
   {
-    "name": "kroma",
-    "tier": "STONE",
-    "chain_id": 255,
+    "name": "katana",
+    "tier": "BRONZE",
+    "chain_id": 747474,
     "ecosystem": "evm",
     "additional_features": null
   },
@@ -306,7 +329,7 @@
   },
   {
     "name": "mantle",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 5000,
     "ecosystem": "evm",
     "additional_features": null
@@ -315,13 +338,6 @@
     "name": "megaeth",
     "tier": "SILVER",
     "chain_id": 4326,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
-    "name": "megaeth-testnet",
-    "tier": "SILVER",
-    "chain_id": 6342,
     "ecosystem": "evm",
     "additional_features": null
   },
@@ -376,14 +392,14 @@
   },
   {
     "name": "morph",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 2818,
     "ecosystem": "evm",
     "additional_features": null
   },
   {
     "name": "opbnb",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 204,
     "ecosystem": "evm",
     "additional_features": null
@@ -438,6 +454,13 @@
     "additional_features": null
   },
   {
+    "name": "robinhood",
+    "tier": "BRONZE",
+    "chain_id": 4663,
+    "ecosystem": "evm",
+    "additional_features": null
+  },
+  {
     "name": "rootstock",
     "tier": "STONE",
     "chain_id": 30,
@@ -445,15 +468,8 @@
     "additional_features": null
   },
   {
-    "name": "saakuru",
-    "tier": "STONE",
-    "chain_id": 7225878,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
     "name": "scroll",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 534352,
     "ecosystem": "evm",
     "additional_features": null
@@ -473,20 +489,6 @@
     "additional_features": null
   },
   {
-    "name": "sentient",
-    "tier": "STONE",
-    "chain_id": 6767,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
-    "name": "sentient-testnet",
-    "tier": "STONE",
-    "chain_id": 1184075182,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
     "name": "sepolia",
     "tier": "TESTNET",
     "chain_id": 11155111,
@@ -497,6 +499,20 @@
     "name": "shimmer-evm",
     "tier": "STONE",
     "chain_id": 148,
+    "ecosystem": "evm",
+    "additional_features": null
+  },
+  {
+    "name": "somnia",
+    "tier": "GOLD",
+    "chain_id": 5031,
+    "ecosystem": "evm",
+    "additional_features": null
+  },
+  {
+    "name": "somnia-testnet",
+    "tier": "TESTNET",
+    "chain_id": 50312,
     "ecosystem": "evm",
     "additional_features": null
   },
@@ -529,16 +545,9 @@
     "additional_features": null
   },
   {
-    "name": "sophon-testnet",
-    "tier": "TESTNET",
-    "chain_id": 531050104,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
-    "name": "status-sepolia",
-    "tier": "TESTNET",
-    "chain_id": 1660990954,
+    "name": "stables-kinship-grass",
+    "tier": "SILVER",
+    "chain_id": 988,
     "ecosystem": "evm",
     "additional_features": null
   },
@@ -557,37 +566,30 @@
     "additional_features": null
   },
   {
-    "name": "taraxa",
+    "name": "tempo",
     "tier": "BRONZE",
-    "chain_id": 841,
+    "chain_id": 4217,
+    "ecosystem": "evm",
+    "additional_features": null
+  },
+  {
+    "name": "tron",
+    "tier": "BRONZE",
+    "chain_id": 728126428,
     "ecosystem": "evm",
     "additional_features": null
   },
   {
     "name": "unichain",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 130,
     "ecosystem": "evm",
     "additional_features": null
   },
   {
     "name": "worldchain",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 480,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
-    "name": "xdc",
-    "tier": "SILVER",
-    "chain_id": 50,
-    "ecosystem": "evm",
-    "additional_features": null
-  },
-  {
-    "name": "xdc-testnet",
-    "tier": "TESTNET",
-    "chain_id": 51,
     "ecosystem": "evm",
     "additional_features": null
   },
@@ -600,7 +602,7 @@
   },
   {
     "name": "zircuit",
-    "tier": "STONE",
+    "tier": "BRONZE",
     "chain_id": 48900,
     "ecosystem": "evm",
     "additional_features": null
