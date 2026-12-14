@@ -2,7 +2,7 @@
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20Chat-7289da?logo=discord&logoColor=white)](https://discord.com/invite/envio)
 
-A React component library and standalone web app for visually building [HyperSync](https://docs.envio.dev/docs/HyperSync/overview) queries. Construct complex blockchain data queries through an intuitive UI without writing code.
+A web app for visually building [HyperSync](https://docs.envio.dev/docs/HyperSync/overview) queries. Construct complex blockchain data queries through an intuitive UI without writing code.
 
 Live at [builder.hypersync.xyz](https://builder.hypersync.xyz).
 
@@ -20,7 +20,7 @@ Live at [builder.hypersync.xyz](https://builder.hypersync.xyz).
 - **Query export**: Generate ready-to-use cURL commands and JSON queries to copy into your code
 - **Real-time execution**: Run queries directly from the UI and inspect the response
 
-## Use as Standalone Website
+## Run locally
 
 ```bash
 pnpm i
@@ -32,44 +32,6 @@ Other commands:
 - `pnpm res:build` - build the ReScript source
 - `pnpm res:dev` - watch and rebuild ReScript on changes
 - `pnpm build:site` - build the production site
-
-## Use as a React Library
-
-### Installation
-
-```bash
-npm install hypersync-query-builder-component
-```
-
-### Basic Usage
-
-```jsx
-import { HyperSyncQueryBuilder } from 'hypersync-query-builder-component';
-import 'hypersync-query-builder-component/styles';
-
-function App() {
-  return <HyperSyncQueryBuilder />;
-}
-```
-
-### Individual Components
-
-```jsx
-import {
-  ChainSelector,
-  QueryResults,
-  LogFilter,
-  TransactionFilter,
-  FieldSelector
-} from 'hypersync-query-builder-component';
-```
-
-
-
-## Requirements
-
-- React 16.8 or newer
-- Modern browser with ES6 support
 
 ## Built With
 

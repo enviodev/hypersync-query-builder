@@ -1,5 +1,5 @@
 {
-  "name": "hypersync-query-builder-component",
+  "name": "hypersync-query-builder",
   "sources": [
     {
       "dir": "src",
