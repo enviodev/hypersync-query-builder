@@ -1,62 +1,27 @@
 {
-  "name": "hypersync-query-builder-component",
+  "name": "hypersync-query-builder",
   "version": "0.2.1",
-  "description": "React component for building HyperSync blockchain queries with an intuitive UI",
-  "main": "dist/index.js",
-  "module": "dist/index.esm.js",
-  "types": "dist/index.d.ts",
+  "private": true,
+  "description": "Web app for building HyperSync blockchain queries with an intuitive UI",
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.esm.js",
-      "require": "./dist/index.js"
-    },
-    "./styles": "./dist/styles.css"
-  },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "keywords": [
-    "react",
-    "blockchain",
-    "ethereum",
-    "query-builder",
-    "hypersync",
-    "web3",
-    "rescript"
-  ],
   "author": "Envio",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/envio-corp/hypersync-query-builder-component"
-  },
-  "homepage": "https://github.com/envio-corp/hypersync-query-builder-component#readme",
   "scripts": {
     "res:build": "rescript",
     "res:clean": "rescript clean",
     "res:dev": "rescript watch",
     "vite:dev": "vite",
     "dev": "concurrently -k \"npm:res:dev\" \"npm:vite:dev\"",
-    "build:package": "npm run res:build && vite build --config vite.config.lib.js",
     "build:site": "npm run res:build && vite build",
     "build:dev": "vite build",
     "preview": "vite preview",
     "test": "cp rescript.json rescript.json.bak && cp rescript.test.json rescript.json && rescript build --dev && retest tests/*.res.mjs tests/**/*.res.mjs; RESULT=$?; cp rescript.json.bak rescript.json && rm rescript.json.bak; exit $RESULT",
-    "update-chains": "node scripts/update-chains.mjs",
-    "prepublishOnly": "npm run build:package"
+    "update-chains": "node scripts/update-chains.mjs"
   },
   "dependencies": {
     "@rescript/react": "^0.13.1",
     "@rescript/runtime": "^12.2.0",
     "pako": "^2.1.0"
-  },
-  "peerDependencies": {
-    "react": "^16.8.0 || ^17.0.0 || ^18.0.0",
-    "react-dom": "^16.8.0 || ^17.0.0 || ^18.0.0"
   },
   "devDependencies": {
     "@rescript/linux-x64": "12.2.0",

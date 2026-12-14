@@ -4,7 +4,7 @@
  * Fetches the latest chain list from the HyperSync API and writes it to
  * src/generated_chains.json.  Run with:
  *
- *   pnpm update-chains          (or npm run update-chains)
+ *   pnpm update-chains
  *
  * The generated file is imported by ChainSelector.res at build time and used
  * as the fallback / default chain list.
