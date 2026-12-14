@@ -10,7 +10,7 @@
  * as the fallback / default chain list.
  */
 
-const API_URL = "https://chains.hyperquery.xyz/active_chains";
+const API_URL = "https://chains.enviodev.xyz/active_chains";
 const OUT_PATH = new URL("../src/generated_chains.json", import.meta.url);
 
 async function main() {
