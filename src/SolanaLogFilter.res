@@ -59,7 +59,7 @@ let make = (
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <h3 className="text-lg font-medium text-slate-900">
-            {`Log Filter ${Int.toString(filterIndex + 1)}`->React.string}
+            {`Log filter ${Int.toString(filterIndex + 1)}`->React.string}
           </h3>
           {hasFilters
             ? <span
@@ -156,7 +156,7 @@ let make = (
 
           // Kind
           <div className="mb-4">
-            <label className={labelClass}> {"Log Kind"->React.string} </label>
+            <label className={labelClass}> {"Log kind"->React.string} </label>
             <div className="flex flex-wrap gap-2">
               {logKinds
               ->Array.map(kind => {

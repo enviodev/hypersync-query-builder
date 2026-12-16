@@ -41,7 +41,7 @@ let make = (~onTokenSubmit: string => unit) => {
           </svg>
         </div>
         <h2 className="text-2xl font-bold text-slate-900 mb-2">
-          {"Authentication Required"->React.string}
+          {"Add your HyperSync token"->React.string}
         </h2>
         <p className="text-sm text-slate-600">
           {"HyperSync requires a bearer token to execute queries."->React.string}
@@ -50,7 +50,7 @@ let make = (~onTokenSubmit: string => unit) => {
 
       <div className="mb-6">
         <label htmlFor="token-input" className="block text-sm font-medium text-slate-700 mb-2">
-          {"Bearer Token"->React.string}
+          {"Bearer token"->React.string}
         </label>
         <input
           id="token-input"

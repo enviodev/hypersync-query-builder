@@ -96,7 +96,7 @@ let make = (
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <h3 className="text-lg font-medium text-slate-900">
-            {`Transaction Filter ${Int.toString(filterIndex + 1)}`->React.string}
+            {`Transaction filter ${Int.toString(filterIndex + 1)}`->React.string}
           </h3>
           {hasFilters
             ? <span
@@ -144,7 +144,7 @@ let make = (
       ? <div className="p-6">
           // Fee payer
           <div className="mb-4">
-            <label className={labelClass}> {"Fee Payer Pubkeys (base58)"->React.string} </label>
+            <label className={labelClass}> {"Fee payer pubkeys (base58)"->React.string} </label>
             <div className="flex space-x-2 mb-2">
               <input
                 type_="text"
@@ -265,7 +265,7 @@ let make = (
 
           // Transaction indexes
           <div className="mb-4">
-            <label className={labelClass}> {"Transaction Indexes"->React.string} </label>
+            <label className={labelClass}> {"Transaction indexes"->React.string} </label>
             <p className="text-[11px] text-slate-500 mb-1">
               {"A dense 0..n rank over the stored (non-vote) transactions of the slot, not the original block position."->React.string}
             </p>

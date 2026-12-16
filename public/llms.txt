@@ -1,0 +1,42 @@
+# HyperSync Query Builder
+
+> A browser tool by Envio for building HyperSync queries. Pick an EVM chain (or Solana), add log, transaction, block and trace filters, choose the fields to return, then run the query against HyperSync or copy it as JSON or cURL. Running a query needs a HyperSync API token.
+
+The builder is a single page at https://builder.hypersync.xyz/ (Solana is at https://builder.hypersync.xyz/#solana). It only writes requests to the public HyperSync JSON API, so an agent that already knows what it wants should call that API directly, as below, rather than drive the page.
+
+## Calling HyperSync directly
+
+- Send the query as JSON to `POST https://<network>.hypersync.xyz/query`, where `<network>` is a chain name or ID, for example `eth` or `1`.
+- Headers: `Content-Type: application/json` and `Authorization: Bearer <API token>`.
+- The body uses snake_case names: `from_block`, `to_block`, `logs`, `transactions`, `blocks`, `traces`, `field_selection`, `max_num_blocks`, `max_num_transactions`, `max_num_logs` and `join_mode`.
+- A response returns `data`, `archive_height`, `next_block` and `total_execution_time`. One request can stop early, so repeat it with `from_block` set to `next_block` until you reach `to_block`.
+
+```bash
+curl -sS https://eth.hypersync.xyz/query \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $ENVIO_API_TOKEN" \
+  -d '{"from_block": 18000000, "to_block": 18010000, "logs": [{"address": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]}], "field_selection": {"log": ["block_number", "log_index", "topic0"]}}'
+```
+
+## Docs
+
+- [HyperSync overview](https://docs.envio.dev/docs/HyperSync/overview.md): what HyperSync is and when to use it instead of RPC.
+- [HyperSync query reference](https://docs.envio.dev/docs/HyperSync/hypersync-query.md): every filter, field and limit a query takes.
+- [Query HyperSync with curl](https://docs.envio.dev/docs/HyperSync/hypersync-curl-examples.md): request and response basics, pagination and worked examples.
+- [Supported networks and endpoints](https://docs.envio.dev/docs/HyperSync/hypersync-supported-networks.md): the URL for each chain.
+- [API tokens, rate limits and errors](https://docs.envio.dev/docs/HyperSync/api-tokens.md): how to get a token and what each error means.
+- [Solana HyperSync](https://docs.envio.dev/docs/HyperSync/solana.md): slots, transactions, instruction calls, logs and account activity on Solana.
+- [HyperSync clients](https://docs.envio.dev/docs/HyperSync/hypersync-clients.md): Node.js, Python, Rust and Go clients for large or streaming reads.
+
+## Agent skills
+
+- [envio-hypersync skill](https://docs.envio.dev/docs/HyperIndex/agent-skills/hypersync.md): teaches a coding assistant to pull EVM logs, transactions and blocks with HyperSync.
+- [envio-solana-hypersync skill](https://docs.envio.dev/docs/HyperIndex/agent-skills/solana-hypersync.md): the same for Solana.
+- [Install Envio agent skills](https://docs.envio.dev/docs/HyperIndex/agent-skills.md): set them up in Claude Code, Cursor and other assistants.
+
+## Optional
+
+- [Get an API token](https://envio.dev/app/api-tokens)
+- [HyperSync product page](https://envio.dev/products/hypersync)
+- [Envio docs index for agents](https://docs.envio.dev/llms.txt)
+- [Source code](https://github.com/enviodev/hypersync-query-builder)

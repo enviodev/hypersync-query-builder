@@ -162,7 +162,7 @@ module FilterFields = {
       // From addresses
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"From Addresses"->React.string}
+          {"From addresses"->React.string}
         </label>
         <div className="flex gap-2 mb-2">
           <input
@@ -205,7 +205,7 @@ module FilterFields = {
       // To addresses
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"To Addresses"->React.string}
+          {"To addresses"->React.string}
         </label>
         <div className="flex gap-2 mb-2">
           <input
@@ -291,7 +291,7 @@ module FilterFields = {
       // Call types
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Call Types"->React.string}
+          {"Call types"->React.string}
         </label>
         <div className="flex gap-2 mb-2">
           <input
@@ -336,7 +336,7 @@ module FilterFields = {
       // Reward types
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Reward Types"->React.string}
+          {"Reward types"->React.string}
         </label>
         <div className="flex gap-2 mb-2">
           <input
@@ -424,7 +424,7 @@ module FilterFields = {
       // Sighash
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Function Signatures"->React.string}
+          {"Function signatures"->React.string}
         </label>
         <div className="flex gap-2 mb-2">
           <input
@@ -547,7 +547,7 @@ let make = (
         </div>
         <div>
           <h3 className="text-lg font-medium text-gray-900">
-            {"Trace Filter"->React.string}
+            {"Trace filter"->React.string}
             {" #"->React.string}
             {Int.toString(filterIndex + 1)->React.string}
           </h3>
@@ -586,7 +586,7 @@ let make = (
           // Example buttons
           <div className="bg-gray-50 rounded-lg p-4">
             <h4 className="text-sm font-medium text-gray-700 mb-3">
-              {"Quick Examples"->React.string}
+              {"Quick examples"->React.string}
             </h4>
             <div className="flex flex-wrap gap-2">
               <button

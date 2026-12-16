@@ -112,7 +112,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
         <div>
           <div className="mb-4">
             <h4 className="text-lg font-medium text-gray-900 mb-2">
-              {"Log Filters Boolean Logic"->React.string}
+              {"Log filter logic"->React.string}
             </h4>
             <p className="text-sm text-gray-600">
               {"Boolean hierarchy for log filtering. Multiple filters are combined with OR logic."->React.string}
@@ -124,7 +124,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                 // English Description
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {"English Description"->React.string}
+                    {"English description"->React.string}
                   </label>
                   <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
                     <p className="text-sm text-blue-800">
@@ -136,7 +136,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                 // Boolean Hierarchy
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {"Boolean Logic Hierarchy"->React.string}
+                    {"Boolean logic hierarchy"->React.string}
                   </label>
                   <pre
                     className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm font-mono whitespace-pre overflow-x-auto"
@@ -162,7 +162,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                   </svg>
                 </div>
                 <h4 className="text-lg font-medium text-gray-500 mb-2">
-                  {"No Log Filters"->React.string}
+                  {"No log filters"->React.string}
                 </h4>
                 <p className="text-gray-400">
                   {"Add log filters to see the boolean logic visualization"->React.string}
@@ -174,7 +174,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
         <div>
           <div className="mb-4">
             <h4 className="text-lg font-medium text-gray-900 mb-2">
-              {"Transaction Filters Boolean Logic"->React.string}
+              {"Transaction filter logic"->React.string}
             </h4>
             <p className="text-sm text-gray-600">
               {"Boolean hierarchy for transaction filtering. Multiple filters are combined with OR logic."->React.string}
@@ -186,7 +186,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                 // English Description
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {"English Description"->React.string}
+                    {"English description"->React.string}
                   </label>
                   <div className="bg-green-50 border border-green-200 rounded-md p-4">
                     <p className="text-sm text-green-800">
@@ -198,7 +198,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                 // Boolean Hierarchy
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {"Boolean Logic Hierarchy"->React.string}
+                    {"Boolean logic hierarchy"->React.string}
                   </label>
                   <pre
                     className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm font-mono whitespace-pre overflow-x-auto"
@@ -224,7 +224,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                   </svg>
                 </div>
                 <h4 className="text-lg font-medium text-gray-500 mb-2">
-                  {"No Transaction Filters"->React.string}
+                  {"No transaction filters"->React.string}
                 </h4>
                 <p className="text-gray-400">
                   {"Add transaction filters to see the boolean logic visualization"->React.string}
@@ -236,7 +236,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
         <div>
           <div className="mb-4">
             <h4 className="text-lg font-medium text-gray-900 mb-2">
-              {"Block Filters Boolean Logic"->React.string}
+              {"Block filter logic"->React.string}
             </h4>
             <p className="text-sm text-gray-600">
               {"Boolean hierarchy for block filtering. Multiple filters are combined with OR logic."->React.string}
@@ -248,7 +248,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                 // English Description
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {"English Description"->React.string}
+                    {"English description"->React.string}
                   </label>
                   <div className="bg-purple-50 border border-purple-200 rounded-md p-4">
                     <p className="text-sm text-purple-800">
@@ -260,7 +260,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                 // Boolean Hierarchy
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {"Boolean Logic Hierarchy"->React.string}
+                    {"Boolean logic hierarchy"->React.string}
                   </label>
                   <pre
                     className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm font-mono whitespace-pre overflow-x-auto"
@@ -286,7 +286,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                   </svg>
                 </div>
                 <h4 className="text-lg font-medium text-gray-500 mb-2">
-                  {"No Block Filters"->React.string}
+                  {"No block filters"->React.string}
                 </h4>
                 <p className="text-gray-400">
                   {"Add block filters to see the boolean logic visualization"->React.string}
@@ -299,7 +299,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
           ? <div>
               <div className="mb-4">
                 <h4 className="text-lg font-medium text-gray-900 mb-2">
-                  {"Trace Filters Boolean Logic"->React.string}
+                  {"Trace filter logic"->React.string}
                 </h4>
                 <p className="text-sm text-gray-600">
                   {"Boolean hierarchy for trace filtering. Multiple filters are combined with OR logic."->React.string}
@@ -311,7 +311,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                     // English Description
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        {"English Description"->React.string}
+                        {"English description"->React.string}
                       </label>
                       <div className="bg-orange-50 border border-orange-200 rounded-md p-4">
                         <p className="text-sm text-orange-800">
@@ -323,7 +323,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                     // Boolean Hierarchy
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        {"Boolean Logic Hierarchy"->React.string}
+                        {"Boolean logic hierarchy"->React.string}
                       </label>
                       <pre
                         className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm font-mono whitespace-pre overflow-x-auto"
@@ -349,7 +349,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                       </svg>
                     </div>
                     <h4 className="text-lg font-medium text-gray-500 mb-2">
-                      {"No Trace Filters"->React.string}
+                      {"No trace filters"->React.string}
                     </h4>
                     <p className="text-gray-400">
                       {"Add trace filters to see the boolean logic visualization"->React.string}
@@ -373,7 +373,7 @@ let make = (~query: query, ~tracesSupported: bool) => {
                 </svg>
               </div>
               <h4 className="text-lg font-medium text-gray-500 mb-2">
-                {"Traces Not Supported"->React.string}
+                {"Traces not supported"->React.string}
               </h4>
               <p className="text-gray-400">
                 {"The selected chain does not support trace queries"->React.string}

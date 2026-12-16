@@ -54,7 +54,7 @@ module FilterFields = {
       // Block Hashes
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Block Hashes"->React.string}
+          {"Block hashes"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -99,7 +99,7 @@ module FilterFields = {
       // Miner Addresses
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Miner Addresses"->React.string}
+          {"Miner addresses"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -232,7 +232,7 @@ let make = (
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <h3 className="text-lg font-medium text-slate-900">
-            {`Block Filter ${Int.toString(filterIndex + 1)}`->React.string}
+            {`Block filter ${Int.toString(filterIndex + 1)}`->React.string}
           </h3>
           {hasFilters
             ? <span
@@ -284,7 +284,7 @@ let make = (
               onClick={_ => setTitanBuilderExample()}
               className="px-2.5 py-1 bg-slate-700 text-white text-xs font-medium rounded-md hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
             >
-              {"Titan Builder Blocks"->React.string}
+              {"Titan Builder blocks"->React.string}
             </button>
           </div>
 
@@ -300,7 +300,7 @@ let make = (
           // English Description and Boolean Logic
           <div className="mt-6">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              {"English Description"->React.string}
+              {"English description"->React.string}
             </label>
             <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-4">
               <p className="text-sm text-blue-800">
@@ -309,7 +309,7 @@ let make = (
             </div>
 
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              {"Boolean Logic Hierarchy"->React.string}
+              {"Boolean logic hierarchy"->React.string}
             </label>
             <pre
               className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm font-mono mb-4 whitespace-pre overflow-x-auto"
@@ -318,7 +318,7 @@ let make = (
             </pre>
 
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              {"Generated Query Structure"->React.string}
+              {"Generated query structure"->React.string}
             </label>
             <pre
               className="bg-gray-100 border border-gray-300 rounded-md p-4 text-sm font-mono overflow-x-auto"

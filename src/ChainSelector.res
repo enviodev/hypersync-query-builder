@@ -27,10 +27,56 @@ let defaultChains: array<chain> = rawChainsJson->Array.map((raw): chain => {
 
 // Tier visuals removed from UI; no color mapping needed
 
-let getEcosystemIcon = (ecosystem: string) => {
-  switch ecosystem {
-  | "fuel" => "🔥"
-  | _ => "⚡"
+// Chain icons come from envio.dev, which serves one webp per chain under
+// /chain-icons/<key>.webp. Most keys are the HyperSync name; testnets and
+// variants use their mainnet's icon, and a few names differ. If an icon is
+// missing the image hides itself and the name still shows.
+let chainIconAliases = Dict.fromArray([
+  ("eth", "ethereum"),
+  ("hoodi", "ethereum"),
+  ("fuji", "avalanche"),
+  ("curtis", "apechain"),
+  ("worldchain", "world-chain"),
+  ("zeta", "zetachain"),
+  ("shimmer-evm", "shimmerevm"),
+  ("gnosis-chiado", "gnosis"),
+  ("polygon-amoy", "polygon"),
+])
+
+let chainIconKey = (name: string) => {
+  let base =
+    [
+      "-sepolia",
+      "-testnet2",
+      "-testnet",
+      "-traces",
+      "-full",
+      "-amoy",
+      "-chiado",
+    ]->Array.reduce(name, (acc, suffix) =>
+      acc->String.endsWith(suffix)
+        ? acc->String.slice(~start=0, ~end=String.length(acc) - String.length(suffix))
+        : acc
+    )
+  chainIconAliases
+  ->Dict.get(name)
+  ->Option.getOr(chainIconAliases->Dict.get(base)->Option.getOr(base))
+}
+
+module ChainIcon = {
+  @react.component
+  let make = (~name: string) => {
+    let hide: ReactEvent.Media.t => unit = %raw(`(e) => { e.currentTarget.style.visibility = 'hidden' }`)
+    <img
+      src={`https://envio.dev/chain-icons/${chainIconKey(name)}.webp`}
+      alt=""
+      ariaHidden=true
+      loading=#lazy
+      width="20"
+      height="20"
+      className="h-5 w-5 shrink-0 rounded-full bg-slate-200 object-cover"
+      onError=hide
+    />
   }
 }
 
@@ -153,7 +199,7 @@ let make = (
 ) => {
   let (searchTerm, setSearchTerm) = React.useState(() => "")
   let (chains, setChains) = React.useState(() => defaultChains)
-  let (isExpanded, setIsExpanded) = React.useState(() => Option.isNone(selectedChainName))
+  let (isExpanded, setIsExpanded) = React.useState(() => false)
   let (isLoading, setIsLoading) = React.useState(() => true)
   let (focusedIndex, setFocusedIndex) = React.useState(() => 0)
   let (showCustomInput, setShowCustomInput) = React.useState(() => false)
@@ -248,9 +294,10 @@ let make = (
         </div>
       | (_, Some(chain)) =>
         <div className="flex items-center space-x-2">
+          <ChainIcon name=chain.name />
           <span className="font-medium text-blue-900"> {chain.name->React.string} </span>
           <span className="text-sm text-blue-600">
-            {Int.toString(chain.chain_id)->React.string}
+            {`(${Int.toString(chain.chain_id)})`->React.string}
           </span>
         </div>
       | (_, None) => <span className="text-blue-900"> {"Select a chain"->React.string} </span>
@@ -353,7 +400,7 @@ let make = (
                             d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                           />
                         </svg>
-                        <span> {"Use Custom URL"->React.string} </span>
+                        <span> {"Use custom URL"->React.string} </span>
                       </div>
                     </button>}
               </div>
@@ -377,14 +424,12 @@ let make = (
                         : ""} ${focusedIndex === index ? "bg-gray-100" : ""}`}
                   >
                     <div className="flex items-center space-x-2">
-                      <span className="text-lg">
-                        {getEcosystemIcon(chain.ecosystem)->React.string}
-                      </span>
+                      <ChainIcon name=chain.name />
                       <span className="font-medium text-gray-900">
                         {chain.name->React.string}
                       </span>
                       <span className="text-sm text-gray-500">
-                        {Int.toString(chain.chain_id)->React.string}
+                        {`(${Int.toString(chain.chain_id)})`->React.string}
                       </span>
                     </div>
                   </button>

@@ -195,7 +195,7 @@ let make = (
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <h3 className="text-lg font-medium text-slate-900">
-            {`Instruction Filter ${Int.toString(filterIndex + 1)}`->React.string}
+            {`Instruction filter ${Int.toString(filterIndex + 1)}`->React.string}
           </h3>
           {hasFilters
             ? <span
@@ -283,7 +283,7 @@ let make = (
                   strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"
                 />
               </svg>
-              {"Instruction Discriminators (hex)"->React.string}
+              {"Instruction discriminators (hex)"->React.string}
             </button>
             {showDiscriminators
               ? <div className="pl-4 border-l-2 border-slate-100">
@@ -373,7 +373,7 @@ let make = (
                   strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"
                 />
               </svg>
-              {`Account Position Filters (a0..a9)${Array.length(activeAccountSlots()) > 0
+              {`Account position filters (a0..a9)${Array.length(activeAccountSlots()) > 0
                   ? ` - ${Int.toString(Array.length(activeAccountSlots()))} active`
                   : ""}`->React.string}
             </button>
@@ -461,7 +461,7 @@ let make = (
 
           // is_inner toggle
           <div className="mb-4">
-            <label className={labelClass}> {"Is Inner Instruction (CPI)"->React.string} </label>
+            <label className={labelClass}> {"Is inner instruction (CPI)"->React.string} </label>
             <div className="flex space-x-2">
               {[("Both", None), ("Inner only", Some(true)), ("Outer only", Some(false))]
               ->Array.map(((label, value)) => {
@@ -482,7 +482,7 @@ let make = (
 
           // tx_success tri-state (wire tx_success, legacy alias is_committed)
           <div className="mb-4">
-            <label className={labelClass}> {"Parent Transaction Success"->React.string} </label>
+            <label className={labelClass}> {"Parent transaction success"->React.string} </label>
             <div className="flex space-x-2">
               {[("Both", None), ("Successful txs", Some(true)), ("Failed txs", Some(false))]
               ->Array.map(((label, value)) => {
