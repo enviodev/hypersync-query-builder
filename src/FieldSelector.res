@@ -71,6 +71,57 @@ let traceFieldOptions = Array.map(QueryStructure.allTraceFields, field => (
   snakeToTitle(traceFieldToSnakeCaseString(field)),
 ))
 
+// One table's fields in Step 3: a row with the table name, how many fields
+// are picked, and its actions, then the picked fields as chips.
+module FieldGroup = {
+  @react.component
+  let make = (
+    ~title: string,
+    ~selectedCount: int,
+    ~totalCount: int,
+    ~onSelectAll: unit => unit,
+    ~onClear: unit => unit,
+    ~onAdd: unit => unit,
+    ~children,
+  ) => {
+    let action = "inline-flex items-center rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950"
+    <div className="rounded-lg border border-slate-200 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <h4 className="text-sm font-medium text-slate-900"> {title->React.string} </h4>
+          <span className="text-xs text-slate-500">
+            {(
+              selectedCount == 0
+                ? "None selected"
+                : selectedCount == totalCount
+                ? "All selected"
+                : `${Int.toString(selectedCount)} of ${Int.toString(totalCount)}`
+            )->React.string}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          {selectedCount < totalCount
+            ? <button type_="button" onClick={_ => onAdd()} className=action>
+                {"+ Add fields"->React.string}
+              </button>
+            : React.null}
+          {selectedCount < totalCount
+            ? <button type_="button" onClick={_ => onSelectAll()} className=action>
+                {"Select all"->React.string}
+              </button>
+            : React.null}
+          {selectedCount > 0
+            ? <button type_="button" onClick={_ => onClear()} className=action>
+                {"Clear"->React.string}
+              </button>
+            : React.null}
+        </div>
+      </div>
+      {selectedCount > 0 ? <div className="mt-3"> children </div> : React.null}
+    </div>
+  }
+}
+
 @react.component
 let make = (
   ~fieldSelection: fieldSelection,
@@ -145,252 +196,79 @@ let make = (
     onFieldSelectionChange({...fieldSelection, trace: []})
   }
 
-  <div className="bg-white rounded-lg shadow p-6 mb-8">
-    <div className="mb-6">
-      <h3 className="text-lg font-medium text-gray-900 mb-2">
-        {"Field Selection"->React.string}
-      </h3>
-      <p className="text-sm text-gray-500">
-        {"Choose which fields to include in your query results"->React.string}
-      </p>
+  <div>
+    <div className="flex flex-col gap-3">
+      <FieldGroup
+        title="Block fields"
+        selectedCount={Array.length(fieldSelection.block)}
+        totalCount={Array.length(blockFieldOptions)}
+        onSelectAll={() => selectAllBlockFields()}
+        onClear={() => clearAllBlockFields()}
+        onAdd={() => setActive(_ => Some(Block))}
+      >
+        <TagSelector
+          title=""
+          placeholder="Add field..."
+          options={blockFieldOptions->Array.map(((v, l)) => {value: v, label: l})}
+          selectedValues={fieldSelection.block}
+          onSelectionChange={updateBlockFields}
+          showInput={false}
+        />
+      </FieldGroup>
+      <FieldGroup
+        title="Transaction fields"
+        selectedCount={Array.length(fieldSelection.transaction)}
+        totalCount={Array.length(transactionFieldOptions)}
+        onSelectAll={() => selectAllTransactionFields()}
+        onClear={() => clearAllTransactionFields()}
+        onAdd={() => setActive(_ => Some(Transaction))}
+      >
+        <TagSelector
+          title=""
+          placeholder="Add field..."
+          options={transactionFieldOptions->Array.map(((v, l)) => {value: v, label: l})}
+          selectedValues={fieldSelection.transaction}
+          onSelectionChange={updateTransactionFields}
+          showInput={false}
+        />
+      </FieldGroup>
+      <FieldGroup
+        title="Log fields"
+        selectedCount={Array.length(fieldSelection.log)}
+        totalCount={Array.length(logFieldOptions)}
+        onSelectAll={() => selectAllLogFields()}
+        onClear={() => clearAllLogFields()}
+        onAdd={() => setActive(_ => Some(Log))}
+      >
+        <TagSelector
+          title=""
+          placeholder="Add field..."
+          options={logFieldOptions->Array.map(((v, l)) => {value: v, label: l})}
+          selectedValues={fieldSelection.log}
+          onSelectionChange={updateLogFields}
+          showInput={false}
+        />
+      </FieldGroup>
+      {tracesSupported
+        ? <FieldGroup
+            title="Trace fields"
+            selectedCount={Array.length(fieldSelection.trace)}
+            totalCount={Array.length(traceFieldOptions)}
+            onSelectAll={() => selectAllTraceFields()}
+            onClear={() => clearAllTraceFields()}
+            onAdd={() => setActive(_ => Some(Trace))}
+          >
+            <TagSelector
+              title=""
+              placeholder="Add field..."
+              options={traceFieldOptions->Array.map(((v, l)) => {value: v, label: l})}
+              selectedValues={fieldSelection.trace}
+              onSelectionChange={updateTraceFields}
+              showInput={false}
+            />
+          </FieldGroup>
+        : React.null}
     </div>
-
-    {
-      let gridClass = switch active {
-      | None =>
-        `grid grid-cols-1 lg:grid-cols-2 ${tracesSupported
-            ? "xl:grid-cols-4"
-            : "xl:grid-cols-3"} gap-6`
-      | Some(_) =>
-        `grid grid-cols-1 lg:grid-cols-2 ${tracesSupported
-            ? "xl:grid-cols-4"
-            : "xl:grid-cols-3"} gap-6`
-      }
-
-      <div className={gridClass}>
-        // Block Fields
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="mb-3">
-            <h4 className="font-medium text-gray-900"> {"Block Fields"->React.string} </h4>
-            {
-              let selectedCount = Array.length(fieldSelection.block)
-              let totalCount = Array.length(blockFieldOptions)
-              let allSelected = selectedCount == totalCount
-              let noneSelected = selectedCount == 0
-              <div className="mt-2 flex items-center gap-3">
-                {allSelected
-                  ? React.null
-                  : <button
-                      onClick={_ => selectAllBlockFields()}
-                      className="text-xs text-blue-600 hover:text-blue-700"
-                    >
-                      {"All"->React.string}
-                    </button>}
-                {noneSelected
-                  ? React.null
-                  : <button
-                      onClick={_ => clearAllBlockFields()}
-                      className="text-xs text-red-600 hover:text-red-700"
-                    >
-                      {"Clear"->React.string}
-                    </button>}
-                {allSelected
-                  ? React.null
-                  : <>
-                      <span className="text-gray-300"> {"·"->React.string} </span>
-                      <button
-                        onClick={_ => setActive(_ => Some(Block))}
-                        className="text-xs text-gray-700 hover:text-gray-900"
-                      >
-                        {"Add fields"->React.string}
-                      </button>
-                    </>}
-              </div>
-            }
-          </div>
-          <TagSelector
-            title=""
-            placeholder="Add field..."
-            options={blockFieldOptions->Array.map(((v, l)) => {value: v, label: l})}
-            selectedValues={fieldSelection.block}
-            onSelectionChange={updateBlockFields}
-            showInput={false}
-          />
-          <div className="mt-3 pt-3 border-t border-gray-100">
-            <div className="text-xs text-gray-500">
-              {`${Int.toString(Array.length(fieldSelection.block))} selected`->React.string}
-            </div>
-          </div>
-        </div>
-
-        // Transaction Fields
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="mb-3">
-            <h4 className="font-medium text-gray-900"> {"Transaction Fields"->React.string} </h4>
-            {
-              let selectedCount = Array.length(fieldSelection.transaction)
-              let totalCount = Array.length(transactionFieldOptions)
-              let allSelected = selectedCount == totalCount
-              let noneSelected = selectedCount == 0
-              <div className="mt-2 flex items-center gap-3">
-                {allSelected
-                  ? React.null
-                  : <button
-                      onClick={_ => selectAllTransactionFields()}
-                      className="text-xs text-blue-600 hover:text-blue-700"
-                    >
-                      {"All"->React.string}
-                    </button>}
-                {noneSelected
-                  ? React.null
-                  : <button
-                      onClick={_ => clearAllTransactionFields()}
-                      className="text-xs text-red-600 hover:text-red-700"
-                    >
-                      {"Clear"->React.string}
-                    </button>}
-                {allSelected
-                  ? React.null
-                  : <>
-                      <span className="text-gray-300"> {"·"->React.string} </span>
-                      <button
-                        onClick={_ => setActive(_ => Some(Transaction))}
-                        className="text-xs text-gray-700 hover:text-gray-900"
-                      >
-                        {"Add fields"->React.string}
-                      </button>
-                    </>}
-              </div>
-            }
-          </div>
-          <TagSelector
-            title=""
-            placeholder="Add field..."
-            options={transactionFieldOptions->Array.map(((v, l)) => {value: v, label: l})}
-            selectedValues={fieldSelection.transaction}
-            onSelectionChange={updateTransactionFields}
-            showInput={false}
-          />
-          <div className="mt-3 pt-3 border-t border-gray-100">
-            <div className="text-xs text-gray-500">
-              {`${Int.toString(Array.length(fieldSelection.transaction))} selected`->React.string}
-            </div>
-          </div>
-        </div>
-
-        // Log Fields
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="mb-3">
-            <h4 className="font-medium text-gray-900"> {"Log Fields"->React.string} </h4>
-            {
-              let selectedCount = Array.length(fieldSelection.log)
-              let totalCount = Array.length(logFieldOptions)
-              let allSelected = selectedCount == totalCount
-              let noneSelected = selectedCount == 0
-              <div className="mt-2 flex items-center gap-3">
-                {allSelected
-                  ? React.null
-                  : <button
-                      onClick={_ => selectAllLogFields()}
-                      className="text-xs text-blue-600 hover:text-blue-700"
-                    >
-                      {"All"->React.string}
-                    </button>}
-                {noneSelected
-                  ? React.null
-                  : <button
-                      onClick={_ => clearAllLogFields()}
-                      className="text-xs text-red-600 hover:text-red-700"
-                    >
-                      {"Clear"->React.string}
-                    </button>}
-                {allSelected
-                  ? React.null
-                  : <>
-                      <span className="text-gray-300"> {"·"->React.string} </span>
-                      <button
-                        onClick={_ => setActive(_ => Some(Log))}
-                        className="text-xs text-gray-700 hover:text-gray-900"
-                      >
-                        {"Add fields"->React.string}
-                      </button>
-                    </>}
-              </div>
-            }
-          </div>
-          <TagSelector
-            title=""
-            placeholder="Add field..."
-            options={logFieldOptions->Array.map(((v, l)) => {value: v, label: l})}
-            selectedValues={fieldSelection.log}
-            onSelectionChange={updateLogFields}
-            showInput={false}
-          />
-          <div className="mt-3 pt-3 border-t border-gray-100">
-            <div className="text-xs text-gray-500">
-              {`${Int.toString(Array.length(fieldSelection.log))} selected`->React.string}
-            </div>
-          </div>
-        </div>
-
-        // Trace Fields
-        {tracesSupported
-          ? <div className="border border-gray-200 rounded-lg p-4">
-              <div className="mb-3">
-                <h4 className="font-medium text-gray-900"> {"Trace Fields"->React.string} </h4>
-                {
-                  let selectedCount = Array.length(fieldSelection.trace)
-                  let totalCount = Array.length(traceFieldOptions)
-                  let allSelected = selectedCount == totalCount
-                  let noneSelected = selectedCount == 0
-                  <div className="mt-2 flex items-center gap-3">
-                    {allSelected
-                      ? React.null
-                      : <button
-                          onClick={_ => selectAllTraceFields()}
-                          className="text-xs text-blue-600 hover:text-blue-700"
-                        >
-                          {"All"->React.string}
-                        </button>}
-                    {noneSelected
-                      ? React.null
-                      : <button
-                          onClick={_ => clearAllTraceFields()}
-                          className="text-xs text-red-600 hover:text-red-700"
-                        >
-                          {"Clear"->React.string}
-                        </button>}
-                    {allSelected
-                      ? React.null
-                      : <>
-                          <span className="text-gray-300"> {"·"->React.string} </span>
-                          <button
-                            onClick={_ => setActive(_ => Some(Trace))}
-                            className="text-xs text-gray-700 hover:text-gray-900"
-                          >
-                            {"Add fields"->React.string}
-                          </button>
-                        </>}
-                  </div>
-                }
-              </div>
-              <TagSelector
-                title=""
-                placeholder="Add field..."
-                options={traceFieldOptions->Array.map(((v, l)) => {value: v, label: l})}
-                selectedValues={fieldSelection.trace}
-                onSelectionChange={updateTraceFields}
-                showInput={false}
-              />
-              <div className="mt-3 pt-3 border-t border-gray-100">
-                <div className="text-xs text-gray-500">
-                  {`${Int.toString(Array.length(fieldSelection.trace))} selected`->React.string}
-                </div>
-              </div>
-            </div>
-          : React.null}
-      </div>
-    }
 
     {switch active {
     | None => React.null

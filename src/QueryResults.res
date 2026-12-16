@@ -1013,26 +1013,8 @@ let make = (
   }
 
   <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-    <div className="mb-6">
-      <h3 className="text-lg font-medium text-slate-900 mb-2"> {"Results"->React.string} </h3>
-      <p className="text-sm text-slate-600">
-        {"View your query structure and results"->React.string}
-      </p>
-      {hasValidUrl()
-        ? <div className="mt-3">
-            <span
-              className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200"
-            >
-              {`Query URL: ${generateChainUrl()}`->React.string}
-            </span>
-          </div>
-        : React.null}
-    </div>
-
     // Tab Navigation
-    <div
-      className="border-b border-slate-200 sticky top-[56px] bg-white/80 backdrop-blur z-10 -mx-6 px-6 mb-6"
-    >
+    <div className="border-b border-slate-200 -mx-6 -mt-6 rounded-t-xl px-6 mb-6">
       <nav className="flex space-x-8">
         <button
           onClick={_ => setActiveTab(_ => QueryJson)}
@@ -1050,7 +1032,7 @@ let make = (
               ? "border-slate-900 text-slate-900"
               : "border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300"}`}
         >
-          {"Query Logic"->React.string}
+          {"Query logic"->React.string}
         </button>
         <button
           onClick={_ => setActiveTab(_ => Results)}
@@ -1069,17 +1051,25 @@ let make = (
       {switch activeTab {
       | QueryJson =>
         <div>
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <h4 className="text-sm font-medium text-slate-900">
-              {"Query Structure"->React.string}
+              {"Query structure"->React.string}
             </h4>
             {hasValidUrl()
-              ? <div className="flex space-x-2">
+              ? <p className="w-full order-last font-mono text-xs text-slate-500 break-all">
+                  <span className="mr-2 font-semibold text-slate-700">
+                    {"POST"->React.string}
+                  </span>
+                  {generateChainUrl()->React.string}
+                </p>
+              : React.null}
+            {hasValidUrl()
+              ? <div className="flex flex-wrap gap-2">
                   <button
                     onClick={_ => copyCurlToClipboard()}
                     className={`inline-flex items-center px-3 py-1 text-xs font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-slate-500 ${copiedCurl
                         ? "bg-emerald-600 text-white"
-                        : "bg-slate-600 text-white hover:bg-slate-700"}`}
+                        : "bg-slate-700 text-white"}`}
                   >
                     {copiedCurl
                       ? <>
@@ -1211,24 +1201,27 @@ let make = (
                               d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
                             />
                           </svg>
-                          {"Copy Query Link"->React.string}
+                          {"Copy query link"->React.string}
                         </>}
                   </button>
                   <button
                     onClick={_ => executeQuery()->ignore}
                     disabled={isExecuting}
-                    className="inline-flex items-center px-3 py-1 bg-slate-700 text-white text-xs font-medium rounded-lg hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center px-3 py-1 bg-slate-900 text-white text-xs font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:opacity-50 transition-colors"
                   >
-                    {(isExecuting ? "Executing..." : "Execute Query")->React.string}
+                    {(isExecuting ? "Running..." : "Run query")->React.string}
                   </button>
                 </div>
               : React.null}
           </div>
           <pre
-            className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-mono overflow-x-auto whitespace-pre"
+            className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-mono whitespace-pre-wrap break-words"
           >
             {serializeQuery(query)->React.string}
           </pre>
+          <p className="mt-3 text-xs text-slate-500">
+            {"Run the query to see what comes back in the Results tab. Running a query needs an API token."->React.string}
+          </p>
         </div>
 
       | QueryLogic => <QueryLogic query={query} tracesSupported={selectedChainSupportsTraces()} />
@@ -1254,7 +1247,7 @@ let make = (
                 </svg>
               </div>
               <h4 className="text-lg font-medium text-blue-600 mb-2">
-                {"Executing Query..."->React.string}
+                {"Running query..."->React.string}
               </h4>
               <p className="text-gray-500">
                 {"Please wait while we fetch your results"->React.string}
@@ -1263,9 +1256,9 @@ let make = (
 
           | (Some(result), _, false) =>
             <div>
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <h4 className="text-sm font-medium text-gray-900">
-                  {"Query Results"->React.string}
+                  {"Query results"->React.string}
                 </h4>
                 <div className="flex items-center">
                   <span
@@ -1325,7 +1318,7 @@ let make = (
                               d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
                             />
                           </svg>
-                          {"Copy Results JSON"->React.string}
+                          {"Copy results JSON"->React.string}
                         </>}
                   </button>
                   <div className="inline-flex items-center">
@@ -1577,9 +1570,9 @@ let make = (
 
           | (None, Some(error), false) =>
             <div>
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <h4 className="text-sm font-medium text-gray-900">
-                  {"Query Error"->React.string}
+                  {"Query error"->React.string}
                 </h4>
                 <span
                   className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800"
@@ -1610,7 +1603,7 @@ let make = (
                 </svg>
               </div>
               <h4 className="text-lg font-medium text-slate-600 mb-2">
-                {"Query Results"->React.string}
+                {"Query results"->React.string}
               </h4>
               <p className="text-slate-500">
                 {"Execute query to see results here..."->React.string}
@@ -1627,7 +1620,7 @@ let make = (
                       onClick={_ => executeQuery()->ignore}
                       className="px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                     >
-                      {"Execute Query"->React.string}
+                      {"Run query"->React.string}
                     </button>
                   </div>
                 : <div className="mt-4 text-sm text-orange-600">

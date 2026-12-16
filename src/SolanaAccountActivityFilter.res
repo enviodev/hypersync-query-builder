@@ -86,7 +86,7 @@ let make = (
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <h3 className="text-lg font-medium text-slate-900">
-            {`Account Activity Filter ${Int.toString(filterIndex + 1)}`->React.string}
+            {`Account activity filter ${Int.toString(filterIndex + 1)}`->React.string}
           </h3>
           {hasFilters
             ? <span
