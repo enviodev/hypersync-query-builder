@@ -5,8 +5,10 @@
 // The setup and run loop follow drawHeroGrid in enviodev/ui
 // (src/components/views/marketing-site/MarketingPage.res). It runs only while
 // on screen and the tab is visible, and stays still for reduced motion.
-let draw: (Dom.element, bool) => unit => unit = %raw(`
-  function (canvas, still) {
+let draw: Dom.element => unit => unit = %raw(`
+  function (canvas) {
+    var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var dots = document.createElement("canvas");
     var ctx = canvas.getContext("2d");
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var cell = 22, clearance = 24, feather = 90;
@@ -58,6 +60,14 @@ let draw: (Dom.element, bool) => unit => unit = %raw(`
         reach[k * cols + c] = y > bottom ? 0 : v * edges * smooth((y - 20) / 40);
       }
       lanes = [];
+      // The dots never move, so draw them once here and copy them each frame.
+      dots.width = canvas.width; dots.height = canvas.height;
+      var d = dots.getContext("2d");
+      d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (c = 0; c < cols; c++) for (k = 0; k < rows; k++) {
+        v = seen(c, k);
+        if (v > 0.01) { d.fillStyle = "rgba(255,255,255," + 0.12 * v + ")"; d.beginPath(); d.arc(px(c), py(k), 0.9, 0, Math.PI * 2); d.fill(); }
+      }
     }
     // The builder's own story: results flowing out of a query. A few lanes
     // run out from the copy on each side, along the dot grid. Data leaves
@@ -89,10 +99,7 @@ let draw: (Dom.element, bool) => unit => unit = %raw(`
     }
     function drawBuilder(dt) {
       if (!lanes.length) layout();
-      for (var c = 0; c < cols; c++) for (var k = 0; k < rows; k++) {
-        var v = seen(c, k);
-        if (v > 0.01) { ctx.fillStyle = "rgba(255,255,255," + 0.12 * v + ")"; ctx.beginPath(); ctx.arc(px(c), py(k), 0.9, 0, Math.PI * 2); ctx.fill(); }
-      }
+      if (dots.width && dots.height) ctx.drawImage(dots, 0, 0, W, H);
       // The lanes: faint lines from the copy to the edge.
       lanes.forEach(function (l) {
         var end = l.side < 0 ? 0 : W;
@@ -140,6 +147,8 @@ let draw: (Dom.element, bool) => unit => unit = %raw(`
       packets = packets.filter(function (p) { return p.dying < 1 && p.x > -40 && p.x < W + 40; });
     }
     function frame(now) {
+      // About 30 frames a second is plenty for this and halves the work.
+      if (running && now - last < 30) { raf = requestAnimationFrame(frame); return; }
       var dt = Math.min((now - last) / 1000, 0.05); last = now;
       ctx.clearRect(0, 0, W, H);
       drawBuilder(dt);
@@ -147,7 +156,7 @@ let draw: (Dom.element, bool) => unit => unit = %raw(`
     }
     var running = false, onScreen = true;
     function sync() {
-      var go = !still && onScreen && !document.hidden;
+      var go = !motion.matches && onScreen && !document.hidden;
       if (go && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
       if (!go && running) { running = false; cancelAnimationFrame(raf); }
     }
@@ -156,6 +165,7 @@ let draw: (Dom.element, bool) => unit => unit = %raw(`
     });
     watch.observe(canvas);
     document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
     setup();
     frame(last);
     sync();
@@ -164,21 +174,18 @@ let draw: (Dom.element, bool) => unit => unit = %raw(`
     return function () {
       running = false; cancelAnimationFrame(raf); watch.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
       window.removeEventListener("resize", onResize);
     };
   }
 `)
-
-let prefersReducedMotion: unit => bool = %raw(`function () {
-  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; }
-}`)
 
 @react.component
 let make = (~resetKey: string) => {
   let canvas = React.useRef(Nullable.null)
   React.useEffect1(() =>
     switch canvas.current->Nullable.toOption {
-    | Some(el) => Some(draw(el, prefersReducedMotion()))
+    | Some(el) => Some(draw(el))
     | None => None
     }
   , [resetKey])

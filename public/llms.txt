@@ -4,7 +4,7 @@
 
 The builder is a single page at https://builder.hypersync.xyz/ (Solana is at https://builder.hypersync.xyz/#solana). It only writes requests to the public HyperSync JSON API, so an agent that already knows what it wants should call that API directly, as below, rather than drive the page.
 
-## Calling HyperSync directly
+## Calling HyperSync directly (EVM chains)
 
 - Send the query as JSON to `POST https://<network>.hypersync.xyz/query`, where `<network>` is a chain name or ID, for example `eth` or `1`.
 - Headers: `Content-Type: application/json` and `Authorization: Bearer <API token>`.
@@ -17,6 +17,8 @@ curl -sS https://eth.hypersync.xyz/query \
   -H "Authorization: Bearer $ENVIO_API_TOKEN" \
   -d '{"from_block": 18000000, "to_block": 18010000, "logs": [{"address": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]}], "field_selection": {"log": ["block_number", "log_index", "topic0"]}}'
 ```
+
+Solana has its own endpoints, such as `https://solana.hypersync.xyz/query`, and counts in slots: `from_slot`, `to_slot` and `next_slot` replace the block names above, and the tables and fields differ. See the [Solana HyperSync](https://docs.envio.dev/docs/HyperSync/solana.md) page for a full request.
 
 ## Docs
 

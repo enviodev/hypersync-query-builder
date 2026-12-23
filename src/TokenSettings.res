@@ -13,20 +13,25 @@ let make = (
   let (newToken, setNewToken) = React.useState(() => "")
   let (isEditing, setIsEditing) = React.useState(() => false)
 
+  let close = () => {
+    setIsOpen(_ => false)
+    setIsEditing(_ => false)
+    setNewToken(_ => "")
+    setShowToken(_ => false)
+  }
+  let root = Dismiss.use(~isOpen, ~onClose=close)
+
   let handleUpdate = () => {
     let trimmedToken = String.trim(newToken)
     if String.length(trimmedToken) > 0 {
       onTokenUpdate(trimmedToken)
-      setIsEditing(_ => false)
-      setNewToken(_ => "")
-      setIsOpen(_ => false)
+      close()
     }
   }
 
   let handleClear = () => {
     onTokenClear()
-    setIsOpen(_ => false)
-    setShowToken(_ => false)
+    close()
   }
 
   let maskToken = (t: string) => {
@@ -40,8 +45,14 @@ let make = (
     }
   }
 
-  <div className="relative">
-    <button onClick={_ => setIsOpen(prev => !prev)} className title="API token settings">
+  <div ref={ReactDOM.Ref.domRef(root)} className="relative">
+    <button
+      type_="button"
+      onClick={_ => isOpen ? close() : setIsOpen(_ => true)}
+      ariaExpanded=isOpen
+      className
+      title="API token settings"
+    >
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           strokeLinecap="round"
@@ -71,8 +82,10 @@ let make = (
               {"API token settings"->React.string}
             </h3>
             <button
-              onClick={_ => setIsOpen(_ => false)}
-              className="text-slate-400 hover:text-slate-600 transition-colors"
+              type_="button"
+              onClick={_ => close()}
+              ariaLabel="Close token settings"
+              className="text-slate-500 hover:text-slate-700 transition-colors"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -94,7 +107,7 @@ let make = (
                 </label>
                 <div className="flex items-center gap-2">
                   <div
-                    className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-800 overflow-hidden"
+                    className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-800 break-all"
                   >
                     {(showToken ? t : maskToken(t))->React.string}
                   </div>
@@ -102,6 +115,7 @@ let make = (
                     onClick={_ => setShowToken(prev => !prev)}
                     className="p-2 text-slate-500 hover:text-slate-700 transition-colors"
                     title={showToken ? "Hide token" : "Show token"}
+                    ariaLabel={showToken ? "Hide token" : "Show token"}
                   >
                     {showToken
                       ? <svg
@@ -178,7 +192,7 @@ let make = (
                   htmlFor="new-token-input"
                   className="block text-xs font-medium text-slate-700 mb-2"
                 >
-                  {(isEditing ? "New Token" : "Bearer Token")->React.string}
+                  {(isEditing ? "New token" : "Bearer token")->React.string}
                 </label>
                 <input
                   id="new-token-input"

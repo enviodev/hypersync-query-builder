@@ -279,9 +279,24 @@ let make = (
     })
   }
 
-  <div className="relative mb-6">
+  let root = Dismiss.use(~isOpen=isExpanded, ~onClose=() => setIsExpanded(_ => false))
+
+  // Keep the highlighted chain in view while moving with the arrow keys
+  let list = React.useRef(Nullable.null)
+  let moveFocus = index => {
+    setFocusedIndex(_ => index)
+    let scrollToRow: (Dom.element, int) => unit = %raw(`(el, i) => {
+      const row = el.children[i];
+      if (row) row.scrollIntoView({ block: "nearest" });
+    }`)
+    list.current->Nullable.toOption->Option.forEach(el => scrollToRow(el, index))
+  }
+
+  <div ref={ReactDOM.Ref.domRef(root)} className="relative mb-6">
     <button
+      type_="button"
       onClick={_ => handleSelectedChainClick()}
+      ariaExpanded=isExpanded
       className="w-full flex items-center justify-between px-3 py-2 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
     >
       {switch (customUrl, selectedChain) {
@@ -321,7 +336,8 @@ let make = (
           <div className="p-2">
             <input
               type_="text"
-              placeholder="Search chains..."
+              ariaLabel="Search chains by name or chain ID"
+              placeholder="Search by name or chain ID"
               autoFocus=true
               value={searchTerm}
               onChange={e => {
@@ -333,11 +349,11 @@ let make = (
                 switch ReactEvent.Keyboard.key(e) {
                 | "ArrowDown" => {
                     ReactEvent.Synthetic.preventDefault(e)
-                    setFocusedIndex(prev => min(prev + 1, Array.length(filteredChains) - 1))
+                    moveFocus(max(0, min(focusedIndex + 1, Array.length(filteredChains) - 1)))
                   }
                 | "ArrowUp" => {
                     ReactEvent.Synthetic.preventDefault(e)
-                    setFocusedIndex(prev => max(prev - 1, 0))
+                    moveFocus(max(focusedIndex - 1, 0))
                   }
                 | "Enter" => {
                     ReactEvent.Synthetic.preventDefault(e)
@@ -358,7 +374,9 @@ let make = (
                   ? <div className="flex items-center gap-2">
                       <input
                         type_="text"
+                        ariaLabel="Custom HyperSync URL"
                         placeholder="Enter custom HyperSync URL..."
+                        autoFocus=true
                         value={localCustomUrl}
                         onChange={e => {
                           let target = ReactEvent.Form.target(e)
@@ -370,7 +388,7 @@ let make = (
                             handleCustomUrlSubmit()
                           }
                         }}
-                        className="flex-1 border border-gray-300 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="min-w-0 flex-1 border border-gray-300 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                       <button
                         onClick={_ => handleCustomUrlSubmit()}
@@ -405,7 +423,10 @@ let make = (
                     </button>}
               </div>
             : React.null}
-          <div className="max-h-60 overflow-y-auto">
+          <div
+            ref={ReactDOM.Ref.domRef(list)}
+            className="max-h-72 overflow-y-auto overscroll-contain rounded-b-md"
+          >
             {isLoading
               ? <div className="px-4 py-8 text-center text-gray-500">
                   <div
@@ -418,10 +439,12 @@ let make = (
                   <button
                     key={Int.toString(index)}
                     onClick={_ => handleChainSelect(chain.name)}
-                    className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0 transition-colors ${selectedChainName ===
-                        Some(chain.name)
-                        ? "bg-blue-50"
-                        : ""} ${focusedIndex === index ? "bg-gray-100" : ""}`}
+                    className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-gray-200 border-b border-gray-100 last:border-b-0 transition-colors ${focusedIndex ===
+                        index
+                        ? "bg-gray-200"
+                        : selectedChainName === Some(chain.name)
+                        ? "bg-blue-100"
+                        : ""}`}
                   >
                     <div className="flex items-center space-x-2">
                       <ChainIcon name=chain.name />

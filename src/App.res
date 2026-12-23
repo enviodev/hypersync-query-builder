@@ -1,4 +1,3 @@
-%%raw(`import './App.css'`)
 %%raw(`import './tailwind.css'`)
 
 open QueryStructure
@@ -39,15 +38,14 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
     | Some(urlState) =>
       switch urlState.selectedChainName {
       | Some(name) => Some(name)
-      | None => None
+      | None => Some("eth")
       }
-    | None => None
+    | None => Some("eth")
     }
   })
   let (customUrl, setCustomUrl) = React.useState(() => None)
   let (availableChains, setAvailableChains) = React.useState(() => ChainSelector.defaultChains)
   let (expandedFilterKey, setExpandedFilterKey) = React.useState(() => None)
-  let (executeSignal, _setExecuteSignal) = React.useState(() => 0)
 
   // Quick Start shared address (used by address-based presets)
   let (quickStartAddress, setQuickStartAddress) = React.useState(() => "")
@@ -100,7 +98,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
     )
 
   let resetBuilder = () => {
-    setSelectedChainName(_ => None)
+    setSelectedChainName(_ => Some("eth"))
     setQuickStartAddress(_ => "")
     setExpandedFilterKey(_ => None)
     setQuery(_ => {
@@ -561,6 +559,12 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
     )
   }
 
+  let totalFields =
+    Array.length(query.fieldSelection.block) +
+    Array.length(query.fieldSelection.transaction) +
+    Array.length(query.fieldSelection.log) +
+    Array.length(query.fieldSelection.trace)
+
   <>
     // Show token prompt if no valid token
     {!AuthToken.isValidToken(bearerToken)
@@ -571,10 +575,10 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
       <div className="mx-auto flex h-full w-full max-w-7xl flex-col px-3 lg:flex-row">
         // Left Column - Query Builder
         <div className="w-full lg:w-1/2">
-          <div className="p-6 lg:p-4 lg:pr-2">
+          <div className="py-3 lg:p-4 lg:pr-2">
             <div className="space-y-4">
               // Section 1: Configuration
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="flex items-center mb-4">
                   <div className="flex-1">
                     <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
@@ -659,6 +663,14 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                     placeholder="Address for the address templates (optional, 0x...)"
                     className="mt-2 w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-colors"
                   />
+                  <p className="mt-1.5 text-xs text-slate-500">
+                    {(
+                      quickStartAddress->String.startsWith("0x") &&
+                        String.length(quickStartAddress) === 42
+                        ? "The address templates will use this address."
+                        : "Without a full address, the templates use an example: 0x1e03...4de0."
+                    )->React.string}
+                  </p>
                 </div>
 
                 // Advanced Options
@@ -668,7 +680,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
               </div>
 
               // Section 2: Filters
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="flex items-center mb-4">
                   <div className="flex-1">
                     <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
@@ -880,7 +892,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
               </div>
 
               // Section 3: Field Selection
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="flex items-center mb-4">
                   <div className="flex-1">
                     <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
@@ -896,22 +908,14 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                       {"Choose the fields each result returns"->React.string}
                     </p>
                   </div>
-                  {Array.length(query.fieldSelection.block) > 0 ||
-                  Array.length(query.fieldSelection.transaction) > 0 ||
-                  Array.length(query.fieldSelection.log) > 0 ||
-                  Array.length(query.fieldSelection.trace) > 0
-                    ? <div className="ml-auto">
-                        <span
-                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700"
-                        >
-                          {`${Int.toString(
-                              Array.length(query.fieldSelection.block) +
-                              Array.length(query.fieldSelection.transaction) +
-                              Array.length(query.fieldSelection.log) +
-                              Array.length(query.fieldSelection.trace),
-                            )} fields`->React.string}
-                        </span>
-                      </div>
+                  {totalFields > 0
+                    ? <span
+                        className="ml-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700"
+                      >
+                        {`${Int.toString(totalFields)} field${totalFields === 1
+                            ? ""
+                            : "s"}`->React.string}
+                      </span>
                     : React.null}
                 </div>
                 <FieldSelector
@@ -928,11 +932,10 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
         <div
           className="w-full lg:w-1/2 lg:sticky lg:top-[88px] lg:self-start lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto"
         >
-          <div className="p-6 lg:p-4 lg:pl-2">
+          <div className="py-3 lg:p-4 lg:pl-2">
             <QueryResults
               query={query}
               selectedChainName={selectedChainName}
-              executeSignal={executeSignal}
               bearerToken={bearerToken}
               customUrl={customUrl}
               availableChains={availableChains}

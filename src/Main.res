@@ -69,14 +69,16 @@ module AppWrapper = {
       setHashFor(e)
     }
 
-    let (heroTitle, heroDescription) = switch ecosystem {
+    let (heroTitle, heroDescription, docsUrl) = switch ecosystem {
     | Evm => (
         "HyperSync Query Builder",
         "Build a HyperSync query by picking a chain, filters and fields. Run it here, or copy it as JSON or cURL for your own code.",
+        "https://docs.envio.dev/docs/HyperSync/overview",
       )
     | Solana => (
         "HyperSync Query Builder for Solana",
         "Build a Solana HyperSync query by picking instructions, transactions, logs and fields. Run it here, or copy it as JSON or cURL for your own code.",
+        "https://docs.envio.dev/docs/HyperSync/solana",
       )
     }
 
@@ -93,6 +95,7 @@ module AppWrapper = {
     })
     React.useEffect0(() => {
       let onScroll = () => setHasScrolled(_ => scrollY() > 8)
+      onScroll()
       addScrollListener(onScroll)
       Some(() => removeScrollListener(onScroll))
     })
@@ -186,8 +189,12 @@ module AppWrapper = {
           </div>
         </div>
       </header>
-      <section className="relative overflow-hidden px-6 pt-10 pb-8 text-center">
-        <HeroScene resetKey={heroTitle} />
+      // z-10 lets the token panel open over the builder below. Only the scene
+      // is clipped to the hero.
+      <section className="relative z-10 px-6 pt-10 pb-8 text-center">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <HeroScene resetKey={heroTitle} />
+        </div>
         <nav ariaLabel="Breadcrumb" className="relative mx-auto w-fit text-sm text-slate-500">
           <a href="https://envio.dev" className="transition-colors hover:text-slate-900">
             {"Home"->React.string}
@@ -220,7 +227,7 @@ module AppWrapper = {
             className="inline-flex h-10 items-center gap-2 rounded-md px-5 text-sm font-medium envio-gradient-button"
           />
           <a
-            href="https://docs.envio.dev/docs/HyperSync/overview"
+            href=docsUrl
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-300 bg-[#141414] px-5 text-sm font-medium text-slate-950 transition-colors duration-150 hover:border-slate-950"
@@ -231,10 +238,14 @@ module AppWrapper = {
       </section>
       <div className="flex justify-center px-6">
         <div
+          role="group"
+          ariaLabel="Ecosystem"
           className="inline-flex h-[38px] items-center rounded-md border border-slate-300 bg-slate-50 p-1"
         >
           <button
+            type_="button"
             onClick={_ => switchEcosystem(Evm)}
+            ariaPressed={ecosystem === Evm ? #"true" : #"false"}
             className={`h-full px-3 text-sm font-medium rounded transition-colors ${ecosystem ===
                 Evm
                 ? "bg-slate-200 text-slate-950"
@@ -243,7 +254,9 @@ module AppWrapper = {
             {"EVM"->React.string}
           </button>
           <button
+            type_="button"
             onClick={_ => switchEcosystem(Solana)}
+            ariaPressed={ecosystem === Solana ? #"true" : #"false"}
             className={`h-full px-3 text-sm font-medium rounded transition-colors ${ecosystem ===
                 Solana
                 ? "bg-slate-200 text-slate-950"

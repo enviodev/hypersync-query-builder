@@ -20,17 +20,33 @@ let column = name =>
   ->Option.getOr([])
 
 module Menu = {
+  @get external clickCount: ReactEvent.Mouse.t => int = "detail"
+
   @react.component
-  let make = (~label, ~links: array<Footer.link>) =>
-    <div className="group relative">
+  let make = (~label, ~links: array<Footer.link>) => {
+    let (isOpen, setIsOpen) = React.useState(() => false)
+    let root = Dismiss.use(~isOpen, ~onClose=() => setIsOpen(_ => false))
+
+    <div
+      ref={ReactDOM.Ref.domRef(root)}
+      className="relative"
+      onMouseEnter={_ => setIsOpen(_ => true)}
+      onMouseLeave={_ => setIsOpen(_ => false)}
+    >
       <button
         type_="button"
+        // Hover has already opened the menu for a mouse, so only a key press
+        // (click count 0) toggles it.
+        onClick={e => {
+          let isKeyPress = clickCount(e) === 0
+          setIsOpen(prev => isKeyPress ? !prev : true)
+        }}
         className="flex h-[38px] items-center gap-1 rounded-md px-3 text-base text-slate-950 transition-colors hover:text-slate-500"
-        ariaHaspopup=#menu
+        ariaExpanded=isOpen
       >
         {label->React.string}
         <svg
-          className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180"
+          className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -41,7 +57,9 @@ module Menu = {
       </button>
       // pt-2 keeps the hover bridge between the button and the panel.
       <div
-        className="invisible absolute left-0 top-full z-40 pt-2 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+        className={`absolute left-0 top-full z-40 pt-2 transition-opacity duration-150 ${isOpen
+            ? "visible opacity-100"
+            : "invisible opacity-0"}`}
       >
         <ul className="min-w-[14rem] rounded-lg border border-slate-200 bg-black p-2">
           {links
@@ -59,6 +77,7 @@ module Menu = {
         </ul>
       </div>
     </div>
+  }
 }
 
 @react.component
@@ -82,13 +101,14 @@ module MobileMenu = {
   @react.component
   let make = () => {
     let (isOpen, setIsOpen) = React.useState(() => false)
+    let root = Dismiss.use(~isOpen, ~onClose=() => setIsOpen(_ => false))
     let groups = [
       ("Products", column("Products")),
       ("Solutions", column("Solutions")),
       ("Agents", agents),
       ("Resources", column("Resources")),
     ]
-    <div className="lg:hidden">
+    <div ref={ReactDOM.Ref.domRef(root)} className="lg:hidden">
       <button
         type_="button"
         onClick={_ => setIsOpen(open_ => !open_)}
@@ -108,7 +128,7 @@ module MobileMenu = {
       </button>
       {isOpen
         ? <div
-            className="fixed inset-x-0 bottom-0 top-[88px] z-40 overflow-y-auto bg-black px-6 pb-14 pt-4"
+            className="fixed inset-x-0 bottom-0 top-[88px] z-40 overflow-y-auto overscroll-contain bg-black px-6 pb-14 pt-4"
           >
             <div className="flex flex-col gap-7">
               {groups

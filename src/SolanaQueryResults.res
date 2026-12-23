@@ -25,12 +25,7 @@ let clearAbortTimer: abortHandle => unit = %raw(`(h) => h.clear()`)
 let didAbort: abortHandle => bool = %raw(`(h) => h.aborted()`)
 
 @react.component
-let make = (
-  ~query: query,
-  ~executeSignal: int,
-  ~bearerToken: option<string>,
-  ~endpointUrl: string,
-) => {
+let make = (~query: query, ~bearerToken: option<string>, ~endpointUrl: string) => {
   let (activeTab, setActiveTab) = React.useState(() => QueryJson)
   let (isExecuting, setIsExecuting) = React.useState(() => false)
   let (queryResult, setQueryResult) = React.useState(() => None)
@@ -132,14 +127,6 @@ let make = (
     clearAbortTimer(abortHandle)
     setIsExecuting(_ => false)
   }
-
-  React.useEffect1(() => {
-    // Skip auto-execute on mount; only run when the user explicitly fires it
-    if executeSignal > 0 {
-      executeQuery()->ignore
-    }
-    None
-  }, [executeSignal])
 
   let generateCurlCommand = () => {
     let body = serializeQuery(query)
@@ -428,12 +415,16 @@ let make = (
     }
   }
 
-  <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-    <div className="border-b border-slate-200 -mx-6 -mt-6 rounded-t-xl px-6 mb-6">
-      <nav className="flex space-x-8">
+  <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6">
+    <div
+      className="border-b border-slate-200 -mx-4 -mt-4 px-4 sm:-mx-6 sm:-mt-6 sm:px-6 rounded-t-xl mb-6"
+    >
+      <div role="group" ariaLabel="Query and results views" className="flex space-x-6">
         <button
+          type_="button"
           onClick={_ => setActiveTab(_ => QueryJson)}
-          className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab ===
+          ariaPressed={activeTab === QueryJson ? #"true" : #"false"}
+          className={`whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab ===
               QueryJson
               ? "border-slate-900 text-slate-900"
               : "border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300"}`}
@@ -441,15 +432,17 @@ let make = (
           {"Query JSON"->React.string}
         </button>
         <button
+          type_="button"
           onClick={_ => setActiveTab(_ => Results)}
-          className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab ===
+          ariaPressed={activeTab === Results ? #"true" : #"false"}
+          className={`whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab ===
               Results
               ? "border-slate-900 text-slate-900"
               : "border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300"}`}
         >
           {"Results"->React.string}
         </button>
-      </nav>
+      </div>
     </div>
 
     <div className="min-h-96">
@@ -460,11 +453,18 @@ let make = (
             <h4 className="text-sm font-medium text-slate-900">
               {"Query structure"->React.string}
             </h4>
+            <button
+              onClick={_ => executeQuery()->ignore}
+              disabled={isExecuting}
+              className="inline-flex items-center h-8 px-4 bg-slate-900 text-white text-sm font-medium rounded-lg disabled:opacity-50 transition-colors"
+            >
+              {(isExecuting ? "Running..." : "Run query")->React.string}
+            </button>
             <p className="w-full order-last font-mono text-xs text-slate-500 break-all">
               <span className="mr-2 font-semibold text-slate-700"> {"POST"->React.string} </span>
               {queryUrl->React.string}
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex w-full flex-wrap gap-2">
               <button
                 onClick={_ => copyCurl()}
                 className={`inline-flex items-center px-3 py-1 text-xs font-medium rounded-lg transition-colors ${copiedCurl
@@ -487,19 +487,12 @@ let make = (
               >
                 {"Download"->React.string}
               </button>
-              <button
-                onClick={_ => executeQuery()->ignore}
-                disabled={isExecuting}
-                className="inline-flex items-center px-3 py-1 bg-slate-900 text-white text-xs font-medium rounded-lg disabled:opacity-50 transition-colors"
-              >
-                {(isExecuting ? "Running..." : "Run query")->React.string}
-              </button>
             </div>
           </div>
           <pre
             className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-mono whitespace-pre-wrap break-words"
           >
-            {serializeQuery(query)->React.string}
+            <JsonText json={serializeQuery(query)} />
           </pre>
           <p className="mt-3 text-xs text-slate-500">
             {"Run the query to see what comes back in the Results tab. Running a query needs an API token."->React.string}
@@ -841,7 +834,7 @@ let make = (
                 {"Query results"->React.string}
               </h4>
               <p className="text-slate-500">
-                {"Execute query to see results here..."->React.string}
+                {"Run the query to see results here."->React.string}
               </p>
               <div className="mt-4 flex justify-center space-x-2">
                 <button

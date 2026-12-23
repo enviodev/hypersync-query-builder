@@ -7,7 +7,9 @@ let make = (~query: QueryStructure.query, ~onQueryChange: QueryStructure.query =
   <div className="mt-5 rounded-lg border border-slate-200">
     <div className="px-4 py-3">
       <button
+        type_="button"
         onClick={_ => setIsExpanded(prev => !prev)}
+        ariaExpanded=isExpanded
         className="flex items-center justify-between w-full text-left focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
       >
         <div>

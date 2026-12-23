@@ -44,7 +44,7 @@
   --color-slate-100: #151515;
   --color-slate-200: #353535;
   --color-slate-300: #454545;
-  --color-slate-400: #757575;
+  --color-slate-400: #8c8c8c;
   --color-slate-500: #a1a1a1;
   --color-slate-600: #b4b4b4;
   --color-slate-700: #cdcdcd;
@@ -56,7 +56,7 @@
   --color-gray-100: #151515;
   --color-gray-200: #353535;
   --color-gray-300: #454545;
-  --color-gray-400: #757575;
+  --color-gray-400: #8c8c8c;
   --color-gray-500: #a1a1a1;
   --color-gray-600: #b4b4b4;
   --color-gray-700: #cdcdcd;
@@ -137,8 +137,8 @@
 
   /* Shape: envio.dev cards are rounded-2xl with no drop shadow */
   --radius-xl: 1rem;
-  --shadow-sm: none;
-  --shadow: none;
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 0 #0000;
 }
 
 @layer base {
@@ -154,6 +154,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Keyboard focus for everything that has no ring of its own */
+  :focus-visible {
+    outline: 2px solid var(--color-envio-gold);
+    outline-offset: 2px;
+  }
+
   ::selection {
     background-color: color-mix(in oklab, #ffbb2f 40%, transparent);
     color: #ffffff;
@@ -161,7 +167,7 @@
 
   input::placeholder,
   textarea::placeholder {
-    color: #757575;
+    color: #8c8c8c;
   }
 
   ::-webkit-scrollbar {
@@ -326,16 +332,32 @@
     outline-offset: 2px;
   }
 
+  /* These buttons draw their border as an inset ring. Setting it through
+     Tailwind's variables leaves room for the focus ring beside it. */
+  :is(
+    .bg-slate-700,
+    .bg-rose-600,
+    .bg-emerald-600,
+    .bg-green-600,
+    .bg-purple-600,
+    .bg-orange-600,
+    .bg-amber-600
+  ).text-white {
+    box-shadow:
+      var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000);
+  }
+
   /* Secondary filled buttons: envio.dev outline button */
   .bg-slate-700.text-white {
     background-color: #141414;
     color: var(--color-envio-text);
-    box-shadow: inset 0 0 0 1px #454545;
+    --tw-inset-ring-shadow: inset 0 0 0 1px #454545;
   }
 
   .bg-slate-700.text-white:hover {
     background-color: #1f1f1f;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+    --tw-inset-ring-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
   }
 
   /* Selected segment / pill, and the "copied" state */
@@ -358,7 +380,7 @@
   .bg-rose-600.text-white {
     background-color: var(--color-rose-100);
     color: var(--color-rose-700);
-    box-shadow: inset 0 0 0 1px var(--color-rose-200);
+    --tw-inset-ring-shadow: inset 0 0 0 1px var(--color-rose-200);
   }
 
   .bg-rose-600.text-white:hover {
@@ -368,7 +390,7 @@
   .bg-emerald-600.text-white {
     background-color: var(--color-emerald-100);
     color: var(--color-emerald-700);
-    box-shadow: inset 0 0 0 1px var(--color-emerald-200);
+    --tw-inset-ring-shadow: inset 0 0 0 1px var(--color-emerald-200);
   }
 
   .bg-emerald-600.text-white:hover {
@@ -378,7 +400,7 @@
   .bg-green-600.text-white {
     background-color: var(--color-green-100);
     color: var(--color-green-700);
-    box-shadow: inset 0 0 0 1px var(--color-green-200);
+    --tw-inset-ring-shadow: inset 0 0 0 1px var(--color-green-200);
   }
 
   .bg-green-600.text-white:hover {
@@ -388,7 +410,7 @@
   .bg-purple-600.text-white {
     background-color: var(--color-purple-100);
     color: var(--color-purple-700);
-    box-shadow: inset 0 0 0 1px var(--color-purple-200);
+    --tw-inset-ring-shadow: inset 0 0 0 1px var(--color-purple-200);
   }
 
   .bg-purple-600.text-white:hover {
@@ -398,7 +420,7 @@
   .bg-orange-600.text-white {
     background-color: var(--color-orange-100);
     color: var(--color-orange-700);
-    box-shadow: inset 0 0 0 1px var(--color-orange-200);
+    --tw-inset-ring-shadow: inset 0 0 0 1px var(--color-orange-200);
   }
 
   .bg-orange-600.text-white:hover {
@@ -408,7 +430,7 @@
   .bg-amber-600.text-white {
     background-color: var(--color-amber-100);
     color: var(--color-amber-700);
-    box-shadow: inset 0 0 0 1px var(--color-amber-200);
+    --tw-inset-ring-shadow: inset 0 0 0 1px var(--color-amber-200);
   }
 
   .bg-amber-600.text-white:hover {

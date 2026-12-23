@@ -45,7 +45,6 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
 
   let (query, setQuery) = React.useState(() => defaultQuery())
   let (expandedFilterKey, setExpandedFilterKey) = React.useState(() => None)
-  let (executeSignal, _setExecuteSignal) = React.useState(() => 0)
   let (currentHead, setCurrentHead) = React.useState(() => None)
   let (quickStartFeePayer, setQuickStartFeePayer) = React.useState(() => "")
   let (endpointUrl, setEndpointUrl) = React.useState(() => defaultEndpoint)
@@ -555,6 +554,16 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
     Array.length(query.logs->Option.getOr([])) +
     Array.length(query.accountActivity->Option.getOr([]))
 
+  let totalFields = {
+    let {block, transaction, instructionCall, log, accountActivity, reward} = query.fieldSelection
+    Array.length(block) +
+    Array.length(transaction) +
+    Array.length(instructionCall) +
+    Array.length(log) +
+    Array.length(accountActivity) +
+    Array.length(reward)
+  }
+
   <>
     {!AuthToken.isValidToken(bearerToken)
       ? <TokenPrompt onTokenSubmit={onTokenSubmit} />
@@ -588,10 +597,10 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
       <div className="mx-auto flex h-full w-full max-w-7xl flex-col px-3 lg:flex-row">
         // Left Column - Builder
         <div className="w-full lg:w-1/2">
-          <div className="p-6 lg:p-4 lg:pr-2">
+          <div className="py-3 lg:p-4 lg:pr-2">
             <div className="space-y-4">
               // Section 1: Configuration
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="mb-4 flex items-start">
                   <div className="flex-1">
                     <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
@@ -623,6 +632,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                       <button
                         key={ep.host}
                         onClick={_ => setEndpointUrl(_ => ep.host)}
+                        ariaPressed={isActive ? #"true" : #"false"}
                         title={ep.note}
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${isActive
                             ? "bg-slate-800 text-white border-slate-800"
@@ -716,7 +726,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                 <p className="text-[11px] text-slate-500 mb-2">
                   {"The max_num_* knobs are approximate server-side bounds, not exact caps: a response can overshoot them."->React.string}
                 </p>
-                <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
                   {[
                     (
                       "max_num_blocks",
@@ -863,7 +873,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                       {"All blocks"->React.string}
                     </button>
                   </div>
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
                     <input
                       type_="text"
                       value={quickStartFeePayer}
@@ -871,16 +881,17 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                         let target = ReactEvent.Form.target(e)
                         setQuickStartFeePayer(_ => target["value"])
                       }}
-                      placeholder="Pubkey for the 'Txns by Fee Payer' and 'Wallet Activity' presets (base58)"
-                      className="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-colors"
+                      ariaLabel="Address for the fee payer and wallet templates"
+                      placeholder="Address for the fee payer and wallet templates (optional)"
+                      className="min-w-0 sm:flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-colors"
                     />
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs text-slate-500">
                       {if String.length(quickStartFeePayer) === 0 {
-                        "Defaults to a demo address"
+                        "Uses an example if empty"
                       } else if looksLikePubkey(quickStartFeePayer) {
                         "Looks valid"
                       } else {
-                        "Not a valid base58 pubkey"
+                        "Not a valid address"
                       }->React.string}
                     </span>
                   </div>
@@ -888,7 +899,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
               </div>
 
               // Section 2: Filters
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="flex items-center mb-4">
                   <div className="flex-1">
                     <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
@@ -928,25 +939,81 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                       onClick={_ => addInstructionFilter()}
                       className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors"
                     >
-                      {"+ Instruction filter"->React.string}
+                      <svg
+                        className="w-4 h-4 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        ariaHidden=true
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                        />
+                      </svg>
+                      {"Instruction filter"->React.string}
                     </button>
                     <button
                       onClick={_ => addTransactionFilter()}
                       className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors"
                     >
-                      {"+ Transaction filter"->React.string}
+                      <svg
+                        className="w-4 h-4 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        ariaHidden=true
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                        />
+                      </svg>
+                      {"Transaction filter"->React.string}
                     </button>
                     <button
                       onClick={_ => addLogFilter()}
                       className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors"
                     >
-                      {"+ Log filter"->React.string}
+                      <svg
+                        className="w-4 h-4 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        ariaHidden=true
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                        />
+                      </svg>
+                      {"Log filter"->React.string}
                     </button>
                     <button
                       onClick={_ => addAccountActivityFilter()}
                       className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors"
                     >
-                      {"+ Account activity filter"->React.string}
+                      <svg
+                        className="w-4 h-4 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        ariaHidden=true
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                        />
+                      </svg>
+                      {"Account activity filter"->React.string}
                     </button>
                   </div>
                 </div>
@@ -1025,7 +1092,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
               </div>
 
               // Section 3: Field Selection
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="flex items-center mb-4">
                   <div className="flex-1">
                     <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
@@ -1041,6 +1108,15 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                       {"Choose which fields each table should return. Empty = no rows."->React.string}
                     </p>
                   </div>
+                  {totalFields > 0
+                    ? <span
+                        className="ml-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700"
+                      >
+                        {`${Int.toString(totalFields)} field${totalFields === 1
+                            ? ""
+                            : "s"}`->React.string}
+                      </span>
+                    : React.null}
                 </div>
                 <SolanaFieldSelector
                   fieldSelection={query.fieldSelection}
@@ -1055,13 +1131,8 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
         <div
           className="w-full lg:w-1/2 lg:sticky lg:top-[88px] lg:self-start lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto"
         >
-          <div className="p-6 lg:p-4 lg:pl-2">
-            <SolanaQueryResults
-              query={query}
-              executeSignal={executeSignal}
-              bearerToken={bearerToken}
-              endpointUrl={endpointUrl}
-            />
+          <div className="py-3 lg:p-4 lg:pl-2">
+            <SolanaQueryResults query={query} bearerToken={bearerToken} endpointUrl={endpointUrl} />
           </div>
         </div>
       </div>
