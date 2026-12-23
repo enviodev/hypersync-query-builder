@@ -27,10 +27,56 @@ let defaultChains: array<chain> = rawChainsJson->Array.map((raw): chain => {
 
 // Tier visuals removed from UI; no color mapping needed
 
-let getEcosystemIcon = (ecosystem: string) => {
-  switch ecosystem {
-  | "fuel" => "🔥"
-  | _ => "⚡"
+// Chain icons come from envio.dev, which serves one webp per chain under
+// /chain-icons/<key>.webp. Most keys are the HyperSync name; testnets and
+// variants use their mainnet's icon, and a few names differ. If an icon is
+// missing the image hides itself and the name still shows.
+let chainIconAliases = Dict.fromArray([
+  ("eth", "ethereum"),
+  ("hoodi", "ethereum"),
+  ("fuji", "avalanche"),
+  ("curtis", "apechain"),
+  ("worldchain", "world-chain"),
+  ("zeta", "zetachain"),
+  ("shimmer-evm", "shimmerevm"),
+  ("gnosis-chiado", "gnosis"),
+  ("polygon-amoy", "polygon"),
+])
+
+let chainIconKey = (name: string) => {
+  let base =
+    [
+      "-sepolia",
+      "-testnet2",
+      "-testnet",
+      "-traces",
+      "-full",
+      "-amoy",
+      "-chiado",
+    ]->Array.reduce(name, (acc, suffix) =>
+      acc->String.endsWith(suffix)
+        ? acc->String.slice(~start=0, ~end=String.length(acc) - String.length(suffix))
+        : acc
+    )
+  chainIconAliases
+  ->Dict.get(name)
+  ->Option.getOr(chainIconAliases->Dict.get(base)->Option.getOr(base))
+}
+
+module ChainIcon = {
+  @react.component
+  let make = (~name: string) => {
+    let hide: ReactEvent.Media.t => unit = %raw(`(e) => { e.currentTarget.style.visibility = 'hidden' }`)
+    <img
+      src={`https://envio.dev/chain-icons/${chainIconKey(name)}.webp`}
+      alt=""
+      ariaHidden=true
+      loading=#lazy
+      width="20"
+      height="20"
+      className="h-5 w-5 shrink-0 rounded-full bg-slate-200 object-cover"
+      onError=hide
+    />
   }
 }
 
@@ -153,7 +199,7 @@ let make = (
 ) => {
   let (searchTerm, setSearchTerm) = React.useState(() => "")
   let (chains, setChains) = React.useState(() => defaultChains)
-  let (isExpanded, setIsExpanded) = React.useState(() => Option.isNone(selectedChainName))
+  let (isExpanded, setIsExpanded) = React.useState(() => false)
   let (isLoading, setIsLoading) = React.useState(() => true)
   let (focusedIndex, setFocusedIndex) = React.useState(() => 0)
   let (showCustomInput, setShowCustomInput) = React.useState(() => false)
@@ -233,9 +279,24 @@ let make = (
     })
   }
 
-  <div className="relative mb-6">
+  let root = Dismiss.use(~isOpen=isExpanded, ~onClose=() => setIsExpanded(_ => false))
+
+  // Keep the highlighted chain in view while moving with the arrow keys
+  let list = React.useRef(Nullable.null)
+  let moveFocus = index => {
+    setFocusedIndex(_ => index)
+    let scrollToRow: (Dom.element, int) => unit = %raw(`(el, i) => {
+      const row = el.children[i];
+      if (row) row.scrollIntoView({ block: "nearest" });
+    }`)
+    list.current->Nullable.toOption->Option.forEach(el => scrollToRow(el, index))
+  }
+
+  <div ref={ReactDOM.Ref.domRef(root)} className="relative mb-6">
     <button
+      type_="button"
       onClick={_ => handleSelectedChainClick()}
+      ariaExpanded=isExpanded
       className="w-full flex items-center justify-between px-3 py-2 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
     >
       {switch (customUrl, selectedChain) {
@@ -248,9 +309,10 @@ let make = (
         </div>
       | (_, Some(chain)) =>
         <div className="flex items-center space-x-2">
+          <ChainIcon name=chain.name />
           <span className="font-medium text-blue-900"> {chain.name->React.string} </span>
           <span className="text-sm text-blue-600">
-            {Int.toString(chain.chain_id)->React.string}
+            {`(${Int.toString(chain.chain_id)})`->React.string}
           </span>
         </div>
       | (_, None) => <span className="text-blue-900"> {"Select a chain"->React.string} </span>
@@ -274,7 +336,8 @@ let make = (
           <div className="p-2">
             <input
               type_="text"
-              placeholder="Search chains..."
+              ariaLabel="Search chains by name or chain ID"
+              placeholder="Search by name or chain ID"
               autoFocus=true
               value={searchTerm}
               onChange={e => {
@@ -286,11 +349,11 @@ let make = (
                 switch ReactEvent.Keyboard.key(e) {
                 | "ArrowDown" => {
                     ReactEvent.Synthetic.preventDefault(e)
-                    setFocusedIndex(prev => min(prev + 1, Array.length(filteredChains) - 1))
+                    moveFocus(max(0, min(focusedIndex + 1, Array.length(filteredChains) - 1)))
                   }
                 | "ArrowUp" => {
                     ReactEvent.Synthetic.preventDefault(e)
-                    setFocusedIndex(prev => max(prev - 1, 0))
+                    moveFocus(max(focusedIndex - 1, 0))
                   }
                 | "Enter" => {
                     ReactEvent.Synthetic.preventDefault(e)
@@ -311,7 +374,9 @@ let make = (
                   ? <div className="flex items-center gap-2">
                       <input
                         type_="text"
+                        ariaLabel="Custom HyperSync URL"
                         placeholder="Enter custom HyperSync URL..."
+                        autoFocus=true
                         value={localCustomUrl}
                         onChange={e => {
                           let target = ReactEvent.Form.target(e)
@@ -323,7 +388,7 @@ let make = (
                             handleCustomUrlSubmit()
                           }
                         }}
-                        className="flex-1 border border-gray-300 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="min-w-0 flex-1 border border-gray-300 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                       <button
                         onClick={_ => handleCustomUrlSubmit()}
@@ -353,12 +418,15 @@ let make = (
                             d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                           />
                         </svg>
-                        <span> {"Use Custom URL"->React.string} </span>
+                        <span> {"Use custom URL"->React.string} </span>
                       </div>
                     </button>}
               </div>
             : React.null}
-          <div className="max-h-60 overflow-y-auto">
+          <div
+            ref={ReactDOM.Ref.domRef(list)}
+            className="max-h-72 overflow-y-auto overscroll-contain rounded-b-md"
+          >
             {isLoading
               ? <div className="px-4 py-8 text-center text-gray-500">
                   <div
@@ -371,20 +439,20 @@ let make = (
                   <button
                     key={Int.toString(index)}
                     onClick={_ => handleChainSelect(chain.name)}
-                    className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0 transition-colors ${selectedChainName ===
-                        Some(chain.name)
-                        ? "bg-blue-50"
-                        : ""} ${focusedIndex === index ? "bg-gray-100" : ""}`}
+                    className={`w-full flex items-center justify-between px-3 py-2 text-left hover:bg-gray-200 border-b border-gray-100 last:border-b-0 transition-colors ${focusedIndex ===
+                        index
+                        ? "bg-gray-200"
+                        : selectedChainName === Some(chain.name)
+                        ? "bg-blue-100"
+                        : ""}`}
                   >
                     <div className="flex items-center space-x-2">
-                      <span className="text-lg">
-                        {getEcosystemIcon(chain.ecosystem)->React.string}
-                      </span>
+                      <ChainIcon name=chain.name />
                       <span className="font-medium text-gray-900">
                         {chain.name->React.string}
                       </span>
                       <span className="text-sm text-gray-500">
-                        {Int.toString(chain.chain_id)->React.string}
+                        {`(${Int.toString(chain.chain_id)})`->React.string}
                       </span>
                     </div>
                   </button>

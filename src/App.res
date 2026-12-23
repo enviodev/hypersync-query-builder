@@ -1,4 +1,3 @@
-%%raw(`import './App.css'`)
 %%raw(`import './tailwind.css'`)
 
 open QueryStructure
@@ -47,7 +46,6 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
   let (customUrl, setCustomUrl) = React.useState(() => None)
   let (availableChains, setAvailableChains) = React.useState(() => ChainSelector.defaultChains)
   let (expandedFilterKey, setExpandedFilterKey) = React.useState(() => None)
-  let (executeSignal, setExecuteSignal) = React.useState(() => 0)
 
   // Quick Start shared address (used by address-based presets)
   let (quickStartAddress, setQuickStartAddress) = React.useState(() => "")
@@ -561,61 +559,51 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
     )
   }
 
+  let totalFields =
+    Array.length(query.fieldSelection.block) +
+    Array.length(query.fieldSelection.transaction) +
+    Array.length(query.fieldSelection.log) +
+    Array.length(query.fieldSelection.trace)
+
   <>
     // Show token prompt if no valid token
     {!AuthToken.isValidToken(bearerToken)
       ? <TokenPrompt onTokenSubmit={onTokenSubmit} />
       : React.null}
 
-    <main className="flex-1 overflow-hidden bg-slate-50">
-      <div className="h-full flex flex-col lg:flex-row">
+    <main className="flex-1">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-col px-3 lg:flex-row">
         // Left Column - Query Builder
-        <div className="w-full lg:w-1/2 overflow-y-auto">
-          <div className="p-6 lg:p-4 lg:pr-2">
-            <div className="mb-8 flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-1">
-                  {"Create Your Query"->React.string}
-                </h2>
-                <p className="text-sm text-slate-600">
-                  {"Build and test HyperSync queries with a visual interface"->React.string}
-                </p>
-              </div>
-              <button
-                onClick={_ => resetBuilder()}
-                className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition-colors"
-              >
-                {"Reset"->React.string}
-              </button>
-            </div>
-
-            <div className="space-y-6">
+        <div className="w-full lg:w-1/2">
+          <div className="py-3 lg:p-4 lg:pr-2">
+            <div className="space-y-4">
               // Section 1: Configuration
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="flex items-center mb-4">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-slate-900">
-                      {"Choose Your Config"->React.string}
+                    <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-semibold text-slate-900"
+                        ariaLabel="Step 1"
+                      >
+                        {"1"->React.string}
+                      </span>
+                      {"Choose a network"->React.string}
                     </h3>
-                    <p className="text-sm text-slate-600">
-                      {"Select your blockchain network and configure query settings"->React.string}
+                    <p className="mt-1 pl-10 text-sm text-slate-600">
+                      {"Pick a chain, set a block range and limits, or start from a template"->React.string}
                     </p>
                   </div>
-                  {switch selectedChainName {
-                  | Some(chainName) =>
-                    <div className="ml-auto">
-                      <span
-                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700"
-                      >
-                        {chainName->React.string}
-                      </span>
-                    </div>
-                  | None => React.null
-                  }}
+                  <button
+                    onClick={_ => resetBuilder()}
+                    className="ml-4 shrink-0 self-start inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition-colors"
+                  >
+                    {"Reset"->React.string}
+                  </button>
                 </div>
 
                 // Chain Selection
-                <div className="mb-6">
+                <div>
                   <ChainSelector
                     selectedChainName={selectedChainName}
                     onChainSelect={chainName => {
@@ -633,88 +621,79 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                   />
                 </div>
 
-                // Advanced Options
-                <AdvancedOptions
-                  query={query} onQueryChange={newQuery => setQuery(_ => newQuery)}
-                />
-
-                // Quick Start Templates
-                <div className="mt-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h4 className="text-sm font-medium text-slate-900">
-                        {"Quick start"->React.string}
-                      </h4>
-                      <p className="text-xs text-slate-600">
-                        {"Start from a popular template"->React.string}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mb-2 flex items-center gap-2">
-                    <input
-                      type_="text"
-                      value={quickStartAddress}
-                      onChange={e => {
-                        let target = ReactEvent.Form.target(e)
-                        setQuickStartAddress(_ => target["value"])
-                      }}
-                      placeholder="Address for address-based presets (0x...)"
-                      className="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-colors"
-                    />
-                    <span className="text-[11px] text-slate-500">
-                      {if String.length(quickStartAddress) == 0 {
-                        "Using a random example address: 0x1e03…4de0"
-                      } else {
-                        "Using your address for address-based presets"
-                      }->React.string}
-                    </span>
-                  </div>
+                // Quick start templates
+                <div className="mt-5">
+                  <p className="mb-2 text-xs font-medium text-slate-600">
+                    {"Or start from a template"->React.string}
+                  </p>
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={_ => applyPresetErc20Transfers()}
                       className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                     >
-                      {"ERC20 Transfers (logs)"->React.string}
+                      {"ERC20 transfers"->React.string}
                     </button>
                     <button
                       onClick={_ => applyPresetFailedTransactions()}
                       className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                     >
-                      {"Failed Transactions"->React.string}
+                      {"Failed transactions"->React.string}
                     </button>
                     <button
                       onClick={_ => applyPresetErc20TransfersForAddress()}
                       className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                     >
-                      {"ERC20 Transfers for Address"->React.string}
+                      {"ERC20 transfers for an address"->React.string}
                     </button>
                     <button
                       onClick={_ => applyPresetAddressTransactions()}
                       className="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                     >
-                      {"All Txns for Address"->React.string}
+                      {"All transactions for an address"->React.string}
                     </button>
                   </div>
+                  <input
+                    type_="text"
+                    value={quickStartAddress}
+                    onChange={e => {
+                      let target = ReactEvent.Form.target(e)
+                      setQuickStartAddress(_ => target["value"])
+                    }}
+                    ariaLabel="Address for the address templates"
+                    placeholder="Address for the address templates (optional, 0x...)"
+                    className="mt-2 w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-colors"
+                  />
+                  <p className="mt-1.5 text-xs text-slate-500">
+                    {(
+                      quickStartAddress->String.startsWith("0x") &&
+                        String.length(quickStartAddress) === 42
+                        ? "The address templates will use this address."
+                        : "Without a full address, the templates use an example: 0x1e03...4de0."
+                    )->React.string}
+                  </p>
                 </div>
+
+                // Advanced Options
+                <AdvancedOptions
+                  query={query} onQueryChange={newQuery => setQuery(_ => newQuery)}
+                />
               </div>
 
               // Section 2: Filters
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="flex items-center mb-4">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-slate-900">
-                      {"Add Filters"->React.string}
-                    </h3>
-                    <p className="text-sm text-slate-600">
-                      {"Define what data you want to retrieve: "->React.string}
-                      <span className="font-medium"> {"logs"->React.string} </span>
-                      {", "->React.string}
-                      <span className="font-medium"> {"transactions"->React.string} </span>
-                      {", "->React.string}
-                      <span className="font-medium"> {"blocks"->React.string} </span>
-                      <span className="text-xs text-slate-500">
-                        {" (traces available on select networks - reach out to team if interested)"->React.string}
+                    <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-semibold text-slate-900"
+                        ariaLabel="Step 2"
+                      >
+                        {"2"->React.string}
                       </span>
+                      {"Add filters"->React.string}
+                    </h3>
+                    <p className="mt-1 pl-10 text-sm text-slate-600">
+                      {"Narrow the data to logs, transactions or blocks. Traces are available on some networks."->React.string}
                     </p>
                   </div>
                   {Array.length(query.logs->Option.getOr([])) > 0 ||
@@ -754,7 +733,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                   <div className="flex flex-wrap gap-3">
                     <button
                       onClick={_ => addLogFilter()}
-                      className="inline-flex items-center px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
+                      className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                     >
                       <svg
                         className="w-4 h-4 mr-2"
@@ -769,11 +748,11 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                           d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                         />
                       </svg>
-                      {"Add Log Filter"->React.string}
+                      {"Log filter"->React.string}
                     </button>
                     <button
                       onClick={_ => addTransactionFilter()}
-                      className="inline-flex items-center px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
+                      className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                     >
                       <svg
                         className="w-4 h-4 mr-2"
@@ -788,11 +767,11 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                           d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                         />
                       </svg>
-                      {"Add Transaction Filter"->React.string}
+                      {"Transaction filter"->React.string}
                     </button>
                     <button
                       onClick={_ => addBlockFilter()}
-                      className="inline-flex items-center px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
+                      className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                     >
                       <svg
                         className="w-4 h-4 mr-2"
@@ -807,12 +786,12 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                           d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                         />
                       </svg>
-                      {"Add Block Filter"->React.string}
+                      {"Block filter"->React.string}
                     </button>
                     {selectedChainSupportsTraces()
                       ? <button
                           onClick={_ => addTraceFilter()}
-                          className="inline-flex items-center px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-lg hover:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
+                          className="inline-flex items-center px-4 py-2 bg-slate-700 text-white text-sm font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
                         >
                           <svg
                             className="w-4 h-4 mr-2"
@@ -827,7 +806,7 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                               d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                             />
                           </svg>
-                          {"Add Trace Filter"->React.string}
+                          {"Trace filter"->React.string}
                         </button>
                       : React.null}
                   </div>
@@ -907,62 +886,36 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
                           : React.null}
                       </div>
                     </div>
-                  : <div className="mt-6">
-                      <div
-                        className="text-center py-8 border-2 border-dashed border-slate-300 rounded-lg"
-                      >
-                        <div className="text-slate-400 mb-3">
-                          <svg
-                            className="w-8 h-8 mx-auto"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="1"
-                              d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                            />
-                          </svg>
-                        </div>
-                        <h4 className="text-sm font-medium text-slate-600 mb-1">
-                          {"No filters added yet"->React.string}
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          {"Click a button above to add your first filter"->React.string}
-                        </p>
-                      </div>
-                    </div>}
+                  : <p className="mt-4 text-xs text-slate-500">
+                      {"No filters yet. Add a log, transaction or block filter above to narrow the results."->React.string}
+                    </p>}
               </div>
 
               // Section 3: Field Selection
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+              <div className="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                 <div className="flex items-center mb-4">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-slate-900">
-                      {"Select Fields"->React.string}
+                    <h3 className="flex items-center gap-3 text-lg font-semibold text-slate-900">
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-semibold text-slate-900"
+                        ariaLabel="Step 3"
+                      >
+                        {"3"->React.string}
+                      </span>
+                      {"Select fields"->React.string}
                     </h3>
-                    <p className="text-sm text-slate-600">
-                      {"Choose which data fields to include in your query response"->React.string}
+                    <p className="mt-1 pl-10 text-sm text-slate-600">
+                      {"Choose the fields each result returns"->React.string}
                     </p>
                   </div>
-                  {Array.length(query.fieldSelection.block) > 0 ||
-                  Array.length(query.fieldSelection.transaction) > 0 ||
-                  Array.length(query.fieldSelection.log) > 0 ||
-                  Array.length(query.fieldSelection.trace) > 0
-                    ? <div className="ml-auto">
-                        <span
-                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700"
-                        >
-                          {`${Int.toString(
-                              Array.length(query.fieldSelection.block) +
-                              Array.length(query.fieldSelection.transaction) +
-                              Array.length(query.fieldSelection.log) +
-                              Array.length(query.fieldSelection.trace),
-                            )} fields`->React.string}
-                        </span>
-                      </div>
+                  {totalFields > 0
+                    ? <span
+                        className="ml-auto inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700"
+                      >
+                        {`${Int.toString(totalFields)} field${totalFields === 1
+                            ? ""
+                            : "s"}`->React.string}
+                      </span>
                     : React.null}
                 </div>
                 <FieldSelector
@@ -976,30 +929,13 @@ let make = (~bearerToken: option<string>, ~onTokenSubmit: string => unit) => {
         </div>
 
         // Right Column - Results
-        <div className="w-full lg:w-1/2 overflow-y-auto">
-          <div className="p-6 lg:p-4 lg:pl-2">
-            <div className="mb-6 flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-2">
-                  {"Query Results"->React.string}
-                </h2>
-                <p className="text-slate-600">
-                  {"View your generated query, execute it, and see the results."->React.string}
-                </p>
-              </div>
-              <div className="flex items-center">
-                <button
-                  onClick={_ => setExecuteSignal(prev => prev + 1)}
-                  className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-slate-700 hover:bg-slate-800 rounded-lg border border-slate-700 transition-colors"
-                >
-                  {"Execute Query"->React.string}
-                </button>
-              </div>
-            </div>
+        <div
+          className="w-full lg:w-1/2 lg:sticky lg:top-[88px] lg:self-start lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto"
+        >
+          <div className="py-3 lg:p-4 lg:pl-2">
             <QueryResults
               query={query}
               selectedChainName={selectedChainName}
-              executeSignal={executeSignal}
               bearerToken={bearerToken}
               customUrl={customUrl}
               availableChains={availableChains}

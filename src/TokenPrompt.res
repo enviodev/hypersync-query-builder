@@ -24,7 +24,12 @@ let make = (~onTokenSubmit: string => unit) => {
   <div
     className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
   >
-    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-200">
+    <div
+      role="dialog"
+      ariaModal=true
+      ariaLabelledby="token-prompt-title"
+      className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-200"
+    >
       <div className="mb-6 text-center">
         <div
           className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"
@@ -40,8 +45,8 @@ let make = (~onTokenSubmit: string => unit) => {
             />
           </svg>
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">
-          {"Authentication Required"->React.string}
+        <h2 id="token-prompt-title" className="text-2xl font-bold text-slate-900 mb-2">
+          {"Add your HyperSync token"->React.string}
         </h2>
         <p className="text-sm text-slate-600">
           {"HyperSync requires a bearer token to execute queries."->React.string}
@@ -50,7 +55,7 @@ let make = (~onTokenSubmit: string => unit) => {
 
       <div className="mb-6">
         <label htmlFor="token-input" className="block text-sm font-medium text-slate-700 mb-2">
-          {"Bearer Token"->React.string}
+          {"Bearer token"->React.string}
         </label>
         <input
           id="token-input"

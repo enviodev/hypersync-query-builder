@@ -164,7 +164,7 @@ module FilterFields = {
       // From Addresses
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"From Addresses"->React.string}
+          {"From addresses"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -209,7 +209,7 @@ module FilterFields = {
       // To Addresses
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"To Addresses"->React.string}
+          {"To addresses"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -252,7 +252,7 @@ module FilterFields = {
       // Sighash
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Function Signatures (Sighash)"->React.string}
+          {"Function signatures (sighash)"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -298,7 +298,7 @@ module FilterFields = {
       // Status
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Transaction Status"->React.string}
+          {"Transaction status"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -316,7 +316,7 @@ module FilterFields = {
             disabled={String.length(newStatus) == 0}
             className="px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-md hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {"Set Status"->React.string}
+            {"Set status"->React.string}
           </button>
         </div>
         {switch filterState.status {
@@ -340,7 +340,7 @@ module FilterFields = {
       // Type
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Transaction Type"->React.string}
+          {"Transaction type"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -387,7 +387,7 @@ module FilterFields = {
       // Contract Address
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Contract Addresses"->React.string}
+          {"Contract addresses"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -434,7 +434,7 @@ module FilterFields = {
       // Transaction Hashes
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          {"Transaction Hashes"->React.string}
+          {"Transaction hashes"->React.string}
         </label>
         <div className="flex space-x-2 mb-3">
           <input
@@ -671,7 +671,7 @@ let make = (
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <h3 className="text-lg font-medium text-slate-900">
-            {`Transaction Filter ${Int.toString(filterIndex + 1)}`->React.string}
+            {`Transaction filter ${Int.toString(filterIndex + 1)}`->React.string}
           </h3>
           {hasFilters
             ? <span
@@ -729,25 +729,25 @@ let make = (
               onClick={_ => setFailedTransactionsExample()}
               className="px-2.5 py-1 bg-rose-600 text-white text-xs font-medium rounded-md hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 transition-colors"
             >
-              {"Failed Transactions"->React.string}
+              {"Failed transactions"->React.string}
             </button>
             <button
               onClick={_ => setTransferCallExample()}
               className="px-2.5 py-1 bg-emerald-600 text-white text-xs font-medium rounded-md hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors"
             >
-              {"Transfer EOA Calls"->React.string}
+              {"Transfer EOA calls"->React.string}
             </button>
             <button
               onClick={_ => setApproveCallExample()}
               className="px-2.5 py-1 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              {"Approve EOA Calls"->React.string}
+              {"Approve EOA calls"->React.string}
             </button>
             <button
               onClick={_ => setLookupByHashExample()}
               className="px-2.5 py-1 bg-amber-600 text-white text-xs font-medium rounded-md hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
             >
-              {"Lookup by Hash"->React.string}
+              {"Lookup by hash"->React.string}
             </button>
           </div>
 
@@ -763,7 +763,7 @@ let make = (
           // English Description and Boolean Logic
           <div className="mt-6">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              {"English Description"->React.string}
+              {"English description"->React.string}
             </label>
             <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-4">
               <p className="text-sm text-blue-800">
@@ -772,7 +772,7 @@ let make = (
             </div>
 
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              {"Boolean Logic Hierarchy"->React.string}
+              {"Boolean logic hierarchy"->React.string}
             </label>
             <pre
               className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm font-mono mb-4 whitespace-pre overflow-x-auto"
@@ -781,7 +781,7 @@ let make = (
             </pre>
 
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              {"Generated Query Structure"->React.string}
+              {"Generated query structure"->React.string}
             </label>
             <pre
               className="bg-gray-100 border border-gray-300 rounded-md p-4 text-sm font-mono overflow-x-auto"

@@ -4,11 +4,100 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HyperSync Query Builder</title>
+    <meta name="theme-color" content="#000000" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <title>HyperSync Query Builder | Envio</title>
+    <meta
+      name="description"
+      content="Build HyperSync queries for EVM chains and Solana in your browser: pick a chain, filters and fields, run the query, and copy it as JSON or cURL."
+    />
+    <link rel="canonical" href="https://builder.hypersync.xyz/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Envio" />
+    <meta property="og:url" content="https://builder.hypersync.xyz/" />
+    <meta property="og:title" content="HyperSync Query Builder | Envio" />
+    <meta
+      property="og:description"
+      content="Pick a chain, filters and fields. Run the query, or copy it as JSON or cURL."
+    />
+    <meta property="og:image" content="https://builder.hypersync.xyz/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HyperSync Query Builder by Envio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@envio_indexer" />
+    <meta name="twitter:title" content="HyperSync Query Builder | Envio" />
+    <meta
+      name="twitter:description"
+      content="Pick a chain, filters and fields. Run the query, or copy it as JSON or cURL."
+    />
+    <meta name="twitter:image" content="https://builder.hypersync.xyz/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "https://builder.hypersync.xyz/#app",
+            "name": "HyperSync Query Builder",
+            "url": "https://builder.hypersync.xyz/",
+            "description": "A browser tool for building HyperSync queries for EVM chains and Solana: choose a chain, add log, transaction and block filters, select fields, run the query and copy it as JSON or cURL.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "image": "https://builder.hypersync.xyz/og.png",
+            "sameAs": ["https://github.com/enviodev/hypersync-query-builder"],
+            "publisher": {
+              "@type": "Organization",
+              "name": "Envio",
+              "url": "https://envio.dev",
+              "logo": "https://envio.dev/og/envio-logo.png"
+            },
+            "isRelatedTo": {
+              "@type": "SoftwareApplication",
+              "name": "HyperSync",
+              "url": "https://envio.dev/products/hypersync"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://envio.dev/" },
+              { "@type": "ListItem", "position": 2, "name": "HyperSync", "item": "https://envio.dev/products/hypersync" },
+              { "@type": "ListItem", "position": 3, "name": "Query Builder", "item": "https://builder.hypersync.xyz/" }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>HyperSync Query Builder</h1>
+      <p>
+        Build HyperSync queries for EVM chains and Solana: pick a chain, add log, transaction and
+        block filters, choose the fields to return, then run the query or copy it as JSON or cURL.
+        This tool needs JavaScript.
+      </p>
+      <ul>
+        <li><a href="https://docs.envio.dev/docs/HyperSync/overview">HyperSync docs</a></li>
+        <li><a href="https://docs.envio.dev/docs/HyperSync/hypersync-query">HyperSync query reference</a></li>
+        <li><a href="https://docs.envio.dev/docs/HyperSync/hypersync-curl-examples">Query HyperSync with curl</a></li>
+        <li><a href="https://envio.dev/app/api-tokens">Get an API token</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+      </ul>
+    </noscript>
     <script type="module" src="/src/Main.res.mjs"></script>
   </body>
 </html>

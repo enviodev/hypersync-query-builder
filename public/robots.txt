@@ -1,0 +1,5 @@
+# HyperSync Query Builder by Envio. Crawlers, including AI crawlers, are welcome.
+User-agent: *
+Allow: /
+
+Sitemap: https://builder.hypersync.xyz/sitemap.xml

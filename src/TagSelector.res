@@ -42,11 +42,12 @@ let make = (
   }
   let isAllSelected = Array.length(selectedValues) >= Array.length(options)
 
+  // Match "fee_payer" as well as "Fee Payer".
+  let normalise = text => text->String.toLowerCase->String.replaceAll("_", " ")
   let filteredOptions =
     options->Array.filter(option =>
       !Array.includes(selectedValues, option.value) &&
-      (searchTerm === "" ||
-        String.includes(String.toLowerCase(option.label), String.toLowerCase(searchTerm)))
+      (searchTerm === "" || String.includes(normalise(option.label), normalise(searchTerm)))
     )
   let handleKeyDown = e => {
     let colCount: int = %raw(
@@ -76,8 +77,7 @@ let make = (
         let prev = highlightIndex - 1
         setHighlightIndex(_ => prev < 0 ? 0 : prev)
       }
-    | "Escape" =>
-      if !forceOpen_ {
+    | "Escape" => {
         setIsOpen(_ => false)
         switch onClose {
         | Some(cb) => cb()
@@ -89,18 +89,6 @@ let make = (
         switch filteredOptions[highlightIndex] {
         | Some(opt) => addValue(opt.value)
         | None => ()
-        }
-      }
-    | "Tab" => {
-        ReactEvent.Synthetic.preventDefault(e)
-        let isShift = ReactEvent.Keyboard.shiftKey(e)
-        let len = Array.length(filteredOptions)
-        if isShift {
-          let prev = highlightIndex - 1
-          setHighlightIndex(_ => prev < 0 ? 0 : prev)
-        } else {
-          let next = highlightIndex + 1
-          setHighlightIndex(_ => next >= len ? len - 1 : next)
         }
       }
     | _ => ()
@@ -124,10 +112,14 @@ let make = (
   }
 
   <div className="relative">
-    <div className="mb-2">
-      <label className="text-sm font-medium text-gray-700"> {title->React.string} </label>
-    </div>
-    <div className="flex flex-wrap items-center gap-2 border border-gray-300 rounded-md p-2">
+    {title === ""
+      ? React.null
+      : <div className="mb-2">
+          <label className="text-sm font-medium text-gray-700"> {title->React.string} </label>
+        </div>}
+    <div
+      className="flex flex-wrap items-center gap-2 border border-gray-300 rounded-md p-2 focus-within:border-slate-500"
+    >
       {showSelectedChips_
         ? selectedValues
           ->Array.map(value =>
@@ -137,8 +129,10 @@ let make = (
             >
               {labelFromValue(value)->React.string}
               <button
+                type_="button"
                 onClick={_ => removeValue(value)}
-                className="ml-1 text-gray-500 hover:text-gray-700 focus:outline-none"
+                ariaLabel={`Remove ${labelFromValue(value)}`}
+                className="-mr-1 ml-1 rounded-full p-0.5 text-gray-500 hover:text-gray-700"
               >
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -178,6 +172,7 @@ let make = (
             }}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
+            ariaLabel={title === "" ? placeholder : title}
             className="flex-1 min-w-0 text-sm focus:outline-none"
             autoFocus={forceOpen_}
           />
@@ -202,10 +197,11 @@ let make = (
                 ->Array.mapWithIndex((option, index) =>
                   <button
                     key={Int.toString(index)}
-                    onMouseDown={e => {
-                      ReactEvent.Synthetic.preventDefault(e)
-                      addValue(option.value)
-                    }}
+                    type_="button"
+                    tabIndex={-1}
+                    // Keep focus in the search input
+                    onMouseDown={e => ReactEvent.Synthetic.preventDefault(e)}
+                    onClick={_ => addValue(option.value)}
                     onMouseEnter={_ => setHighlightIndex(_ => index)}
                     className={"text-left px-3 py-1.5 text-sm rounded border" ++ (
                       index === highlightIndex
